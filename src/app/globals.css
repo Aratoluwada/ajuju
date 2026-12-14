@@ -80,3 +80,18 @@
 .coming-game h2{font-size:22px;margin:14px 0 8px}.coming-game p{font-size:13px;color:#89828e}
 .coming-game a{display:inline-block;margin-top:12px;background:#7654d6;color:#fff;padding:11px 16px;border-radius:9px;font-size:12px;font-weight:800}
 @media(max-width:620px){.dedicated-header{height:62px}.dedicated-wordmark{font-size:23px}.dedicated-back{font-size:10px}.dedicated-mode{font-size:8px}.dedicated-content{padding-top:28px}.dedicated-title{margin-bottom:19px}.dedicated-board{border-radius:15px;padding:14px}.dedicated-board .memory-card{min-height:0}.dedicated-board .memory-theme-picker{max-height:260px}}
+
+/* Minimal Memory Match play surface: the active game shows only its HUD and cards. */
+.memory-only-screen{min-height:100svh;width:100%;display:grid;place-items:center;padding:clamp(12px,3vw,32px);background:#f8f5ff}
+.memory-only-screen .memory-game{width:min(100%,760px);margin:0 auto}
+.memory-only-screen .memory-playing .memory-meta{display:flex;justify-content:center;gap:clamp(28px,8vw,80px);margin:0 auto 22px;padding:0 0 14px;border-bottom:1px solid #e7def4;max-width:420px}
+.memory-only-screen .memory-playing .memory-meta span{font-size:10px;letter-spacing:1.2px;color:#82788d}
+.memory-only-screen .memory-playing .memory-meta b{display:block;font-size:clamp(20px,4vw,28px);letter-spacing:-1px;color:#28163d;margin-top:4px}
+.memory-only-screen .memory-playing .memory-board{width:min(100%,680px);margin:0 auto;gap:clamp(8px,1.7vw,14px)}
+.memory-only-screen .memory-playing .memory-card{min-height:clamp(90px,16vw,150px);border-radius:16px}
+.memory-only-screen .memory-playing .memory-tech-mark{font-size:clamp(24px,5vw,42px)}
+.memory-only-screen .memory-playing .memory-tech-name{font-size:clamp(10px,1.6vw,14px)}
+.memory-start-button{display:block;margin:22px auto 0;border:0;border-radius:999px;background:#7654d6;color:#fff;padding:13px 28px;font-weight:800;cursor:pointer}
+.memory-only-screen .memory-setup .memory-theme-picker{max-height:42vh;overflow:auto}
+.memory-only-screen .memory-outcome{margin-top:20px;text-align:center}
+@media(max-width:600px){.memory-only-screen{padding:12px}.memory-only-screen .memory-playing .memory-meta{margin-bottom:15px}.memory-only-screen .memory-playing .memory-card{min-height:clamp(76px,23vw,112px);border-radius:12px}}
