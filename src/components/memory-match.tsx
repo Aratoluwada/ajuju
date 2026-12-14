@@ -201,65 +201,63 @@ export default function MemoryMatch() {
   };
 
   return (
-    <div className="memory-game">
-      <p className="game-instruction">Choose a theme, then find matching pairs. Every theme has its own collection of cards. Beat your move limit and personal best!</p>
-
-      <div className="memory-theme-picker" aria-label="Choose a card theme">
-        {THEMES.map((option) => (
-          <button key={option.id} type="button" className={themeId === option.id ? "selected" : ""}
-            onClick={() => reset(option.id, pairs)} aria-pressed={themeId === option.id}>
-            <span className="memory-theme-icon">{option.icon}</span>
-            <span className="memory-theme-copy"><strong>{option.name}</strong><small>{option.description}</small></span>
-          </button>
-        ))}
-      </div>
-
-      <div className="memory-levels">
-        {LEVELS.map((option) => (
-          <button key={option.pairs} type="button" className={pairs === option.pairs ? "selected" : ""}
-            onClick={() => reset(themeId, option.pairs)} aria-pressed={pairs === option.pairs}>
-            {option.label}<small>{option.pairs} pairs</small>
-          </button>
-        ))}
-      </div>
-
-      <div className="memory-meta">
-        <span>MOVES <b>{moves}/{level.moveLimit}</b></span>
-        <span>TIME <b>{formatTime(seconds)}</b></span>
-        <span>PAIRS <b>{matched.length}/{pairs}</b></span>
-      </div>
-      <p className="memory-moves-left">{remaining} moves left · {theme.name}</p>
-
-      <div className={`memory-board memory-board-${pairs}`}>
-        {cards.map((card) => {
-          const shown = opened.includes(card.id) || matched.includes(card.item.id);
-          const isMatched = matched.includes(card.item.id);
-          return (
-            <button key={card.id} type="button" aria-label={shown ? card.item.name : "Hidden card"}
-              aria-pressed={shown} disabled={finished || isMatched || opened.includes(card.id) || opened.length === 2}
-              className={`memory-card memory-tech-card ${shown ? "revealed" : ""} ${isMatched ? "matched" : ""}`}
-              onClick={() => flip(card.id)}>
-              {shown ? <>
-                <span className={`memory-tech-mark ${card.item.tone}`}>{card.item.mark}</span>
-                <span className="memory-tech-name">{card.item.name}</span>
-              </> : <span className="memory-card-back">✳</span>}
+    <div className={`memory-game ${setupComplete ? "memory-playing" : "memory-setup"}`}>
+      {!setupComplete && <>
+        <p className="game-instruction">Choose a theme and difficulty before starting.</p>
+        <div className="memory-theme-picker" aria-label="Choose a card theme">
+          {THEMES.map((option) => (
+            <button key={option.id} type="button" className={themeId === option.id ? "selected" : ""}
+              onClick={() => reset(option.id, pairs)} aria-pressed={themeId === option.id}>
+              <span className="memory-theme-icon">{option.icon}</span>
+              <span className="memory-theme-copy"><strong>{option.name}</strong><small>{option.description}</small></span>
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+        <div className="memory-levels">
+          {LEVELS.map((option) => (
+            <button key={option.pairs} type="button" className={pairs === option.pairs ? "selected" : ""}
+              onClick={() => reset(themeId, option.pairs)} aria-pressed={pairs === option.pairs}>
+              {option.label}<small>{option.pairs} pairs</small>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="memory-start-button" onClick={() => setSetupComplete(true)}>Start game →</button>
+      </>}
 
-      {complete && <div className="memory-outcome win-message" role="status">
-        <strong>Theme mastered!</strong>
-        <span>You matched all {pairs} pairs in {moves} moves and {formatTime(seconds)}.</span>
-        {bestHere && <small>Personal best: {bestHere.moves} moves · {formatTime(bestHere.seconds)}</small>}
-        <button type="button" onClick={() => reset()}>Play again</button>
-      </div>}
-      {failed && <div className="memory-outcome memory-loss" role="status">
-        <strong>Out of moves!</strong>
-        <span>You found {matched.length} of {pairs} pairs. Try the theme again.</span>
-        <button type="button" onClick={() => reset()}>Try again</button>
-      </div>}
-      {!finished && <button type="button" className="restart-button" onClick={() => reset()}>Shuffle cards</button>}
+      {setupComplete && <>
+        <div className="memory-meta">
+          <span>MOVES <b>{moves}/{level.moveLimit}</b></span>
+          <span>TIME <b>{formatTime(seconds)}</b></span>
+        </div>
+        <div className={`memory-board memory-board-${pairs}`}>
+          {cards.map((card) => {
+            const shown = opened.includes(card.id) || matched.includes(card.item.id);
+            const isMatched = matched.includes(card.item.id);
+            return (
+              <button key={card.id} type="button" aria-label={shown ? card.item.name : "Hidden card"}
+                aria-pressed={shown} disabled={finished || isMatched || opened.includes(card.id) || opened.length === 2}
+                className={`memory-card memory-tech-card ${shown ? "revealed" : ""} ${isMatched ? "matched" : ""}`}
+                onClick={() => flip(card.id)}>
+                {shown ? <>
+                  <span className={`memory-tech-mark ${card.item.tone}`}>{card.item.mark}</span>
+                  <span className="memory-tech-name">{card.item.name}</span>
+                </> : <span className="memory-card-back">✳</span>}
+              </button>
+            );
+          })}
+        </div>
+        {complete && <div className="memory-outcome win-message" role="status">
+          <strong>Theme mastered!</strong>
+          <span>You matched all {pairs} pairs in {moves} moves and {formatTime(seconds)}.</span>
+          {bestHere && <small>Personal best: {bestHere.moves} moves · {formatTime(bestHere.seconds)}</small>}
+          <button type="button" onClick={() => reset()}>Play again</button>
+        </div>}
+        {failed && <div className="memory-outcome memory-loss" role="status">
+          <strong>Out of moves!</strong>
+          <span>You found {matched.length} of {pairs} pairs. Try again.</span>
+          <button type="button" onClick={() => reset()}>Try again</button>
+        </div>}
+      </>}
     </div>
   );
 }
