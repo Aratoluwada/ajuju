@@ -6,7 +6,7 @@ A web-first multiplayer games platform built around playing with friends.
 
 - **Web:** Next.js 16 (App Router), React, TypeScript
 - **Backend:** Supabase (PostgreSQL, Auth, Realtime, Edge Functions)
-- **Deployment:** Vercel
+- **Deployment:** PXXL Space (runtime compatibility validation pending)
 - **Source control:** GitHub
 
 The backend is designed around server-authoritative game sessions so a future native client can reuse the same authentication, room, game, scoring, and leaderboard APIs.
@@ -52,4 +52,4 @@ See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/de
 
 ## Current status
 
-Engineering foundation and first gameplay primitives are in place: Supabase schema/RLS, trusted room create/join RPCs, room lifecycle contracts, scoring constants, and initial Tic Tac Toe and Rock Paper Scissors rules. The visual UI and hosted Supabase deployment are not yet implemented.
+Engineering foundation and first gameplay primitives are in place: Supabase schema/RLS, trusted room create/join RPCs, room lifecycle contracts, scoring constants, and initial Tic Tac Toe and Rock Paper Scissors rules. The first game-first web UI is implemented. Local browser gameplay is available for Memory Match, Tic-Tac-Toe, Rock Paper Scissors, and a starter quiz flow; dedicated game rules, computer opponents for every catalogue game, friends/multiplayer integration, and hosted Supabase deployment remain in progress.
