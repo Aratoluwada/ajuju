@@ -6,7 +6,8 @@ export type GameKey =
   | "rock_paper_scissors"
   | "flag_rush"
   | "capital_clash"
-  | "topic_trivia";
+  | "topic_trivia"
+  | "word_guess";
 
 export type GameDefinition = {
   key: GameKey;
@@ -62,6 +63,14 @@ export const PHASE_ONE_GAMES = [
     key: "topic_trivia",
     name: "Topic Trivia",
     mode: "live",
+    minPlayers: 2,
+    maxPlayers: 8,
+    phase: 1,
+  },
+  {
+    key: "word_guess",
+    name: "Word Guess",
+    mode: "turn",
     minPlayers: 2,
     maxPlayers: 8,
     phase: 1,
