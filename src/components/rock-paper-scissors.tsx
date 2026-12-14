@@ -3,6 +3,7 @@ import { useState } from "react";
 
 const MOVES = [{id:"rock",name:"Rock",icon:"✊",beats:"scissors"},{id:"paper",name:"Paper",icon:"✋",beats:"rock"},{id:"scissors",name:"Scissors",icon:"✌️",beats:"paper"}] as const;
 type Move = typeof MOVES[number]["id"];
+const randomMove = ():Move => MOVES[Math.floor(Math.random()*3)].id;
 const empty = {you:0,computer:0,draw:0};
 export default function RockPaperScissors() {
   const [rounds,setRounds] = useState(0);
@@ -13,7 +14,7 @@ export default function RockPaperScissors() {
   const reset = (n=rounds) => {setRounds(n);setScore(empty);setLast(null);};
   const pick = (you:Move) => {
     if (over) return;
-    const computer = MOVES[Math.floor(Math.random()*3)].id;
+    const computer = randomMove();
     const out = you===computer ? "draw" : MOVES.find(m=>m.id===you)!.beats===computer ? "you" : "computer";
     setLast({you,computer,out});
     setScore(s=>({...s,[out]:s[out]+1}));
