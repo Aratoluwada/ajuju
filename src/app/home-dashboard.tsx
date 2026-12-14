@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import WordGuess from "@/components/word-guess";
 import MemoryMatch from "@/components/memory-match";
@@ -9,9 +10,10 @@ const games=[{id:"memory",name:"Memory Match",tag:"MEMORY",icon:"▦",tone:"lila
 type Game=typeof games[number];type Mode="solo"|"computer"|"friends";
 const pairs=["🍉","🌶️","🥁","🦁","🌍","⚽","🪘","🛖"];
 export default function HomeDashboard(){
+const router=useRouter();
 const [game,setGame]=useState<Game|null>(null),[mode,setMode]=useState<Mode|null>(null),[cards,setCards]=useState<string[]>([]),[open,setOpen]=useState<number[]>([]),[found,setFound]=useState<number[]>([]),[moves,setMoves]=useState(0),[board,setBoard]=useState<(string|null)[]>(Array(9).fill(null)),[result,setResult]=useState(""),[rps,setRps]=useState(""),[q,setQ]=useState(0),[score,setScore]=useState(0),[feedback,setFeedback]=useState("");
 const questions=[{q:"Which is the capital of Ghana?",a:["Accra","Kumasi","Lagos"],c:0},{q:"Which planet is called the Red Planet?",a:["Venus","Mars","Jupiter"],c:1},{q:"What is the largest ocean?",a:["Atlantic","Indian","Pacific"],c:2},{q:"Which instrument has keys, pedals and strings?",a:["Piano","Drum","Flute"],c:0}];
-const start=(g:Game,m:Mode)=>{setGame(g);setMode(m);setOpen([]);setFound([]);setMoves(0);setBoard(Array(9).fill(null));setResult("");setRps("");setQ(0);setScore(0);setFeedback("");};
+const start=(g:Game,m:Mode)=>{router.push(`/play/${g.id}?mode=${m}`);};
 const flip=(i:number)=>{if(open.length===2||open.includes(i)||found.includes(i))return;const n=[...open,i];setOpen(n);if(n.length===2){setMoves(v=>v+1);if(cards[n[0]]===cards[n[1]]){setFound(v=>[...v,...n]);setOpen([]);}else window.setTimeout(()=>setOpen([]),750);}};
 const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const winner=(b:(string|null)[])=>lines.some(([a,c,d])=>b[a]&&b[a]===b[c]&&b[a]===b[d])?b.find((v,i)=>v&&lines.some(([a,c,d])=>(a===i||c===i||d===i)&&b[a]===v&&b[c]===v&&b[d]===v))||"":b.every(Boolean)?"draw":"";
