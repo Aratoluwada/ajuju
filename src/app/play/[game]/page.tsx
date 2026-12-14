@@ -5,25 +5,20 @@ import MemoryMatch from "@/components/memory-match";
 import TicTacToe from "@/components/tic-tac-toe";
 import RockPaperScissors from "@/components/rock-paper-scissors";
 import WordGuess from "@/components/word-guess";
-const catalogue: Record<string,{name:string;tag:string;description:string}> = {
- memory:{name:"Memory Match",tag:"MEMORY",description:"Find every matching pair."},
- tic:{name:"Tic-Tac-Toe",tag:"STRATEGY",description:"Three in a row."},
- rps:{name:"Rock Paper Scissors",tag:"QUICK PLAY",description:"Make your move."},
- flags:{name:"Flag Rush",tag:"GEOGRAPHY",description:"Recognise the flag."},
- capital:{name:"Capital Clash",tag:"GEOGRAPHY",description:"Match countries with capitals."},
- trivia:{name:"Topic Trivia",tag:"TRIVIA",description:"Test what you know."},
- word_guess:{name:"Word Guess",tag:"WORD GAME",description:"Find the five-letter word."}
-};
+
+const names: Record<string,string> = { memory:"Memory Match",tic:"Tic-Tac-Toe",rps:"Rock Paper Scissors",flags:"Flag Rush",capital:"Capital Clash",trivia:"Topic Trivia",word_guess:"Word Guess" };
 export default function GameScreen(){
  const params=useParams<{game:string}>(); const search=useSearchParams();
- const game=catalogue[params.game]; const mode=search.get("mode")==="computer"?"computer":"solo";
- if(!game)return <main className="dedicated-game"><Link href="/" className="dedicated-back">← Back to games</Link><h1>Game not found</h1></main>;
+ const mode=search.get("mode")==="computer"?"computer":"solo";
+ const name=names[params.game];
+ if(!name)return <main className="dedicated-game"><Link href="/" className="dedicated-back">← Back</Link><h1>Game not found</h1></main>;
+ if(params.game==="memory")return <main className="memory-only-screen"><MemoryMatch/></main>;
  return <main className="dedicated-game">
   <header className="dedicated-header"><Link href="/" className="dedicated-back">← All games</Link><Link href="/" className="dedicated-wordmark">ajuju<span>✳</span></Link><span className="dedicated-mode">{mode==="computer"?"VS COMPUTER":"SOLO PLAY"}</span></header>
-  <section className="dedicated-content"><div className="dedicated-title"><p className="kicker">{game.tag} · PLAY</p><h1>{game.name}</h1><p>{game.description}</p></div>
-   <div className="dedicated-board">
-    {params.game==="memory"&&<MemoryMatch/>}{params.game==="tic"&&<TicTacToe mode={mode}/>}
-    {params.game==="rps"&&<RockPaperScissors/>}{params.game==="word_guess"&&<WordGuess/>}
-    {["flags","capital","trivia"].includes(params.game)&&<div className="coming-game"><span>✳</span><h2>This game is getting its own playable experience.</h2><p>The dedicated screen is ready. Its full game mechanics are still being built.</p><Link href="/">Choose another game</Link></div>}
-   </div></section></main>;
+  <section className="dedicated-content"><div className="dedicated-title"><h1>{name}</h1></div><div className="dedicated-board">
+   {params.game==="tic"&&<TicTacToe mode={mode}/>}
+   {params.game==="rps"&&<RockPaperScissors/>}
+   {params.game==="word_guess"&&<WordGuess/>}
+   {["flags","capital","trivia"].includes(params.game)&&<p>This game&apos;s dedicated experience is still being built.</p>}
+  </div></section></main>;
 }
