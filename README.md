@@ -52,4 +52,4 @@ See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/de
 
 ## Current status
 
-Repository foundation only. Product UI, game implementations, database migrations, and Edge Functions will be added incrementally after the engineering foundation is validated.
+Engineering foundation and first gameplay primitives are in place: Supabase schema/RLS, trusted room create/join RPCs, room lifecycle contracts, scoring constants, and initial Tic Tac Toe and Rock Paper Scissors rules. The visual UI and hosted Supabase deployment are not yet implemented.
