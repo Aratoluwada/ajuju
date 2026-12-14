@@ -147,3 +147,33 @@
 .memory-theme-copy strong{display:block;font:700 10px 'Space Grotesk';line-height:1.25}
 .memory-theme-copy small{display:block;font-size:8px;line-height:1.35;color:#928b96;margin-top:4px}
 @media(max-width:520px){.dedicated-close{right:10px;top:10px;width:34px;height:34px}.memory-theme-picker button{flex-basis:148px;min-width:148px}}
+
+
+/* Memory Match setup: theme options are full-width stacked rows on every screen. */
+.memory-theme-picker{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+  max-height:42vh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  gap:9px;
+  padding:2px 3px 2px 1px;
+  scroll-snap-type:none;
+}
+.memory-theme-picker button{
+  width:100%;
+  min-width:0;
+  min-height:68px;
+  flex:none;
+  box-sizing:border-box;
+  padding:11px 13px;
+}
+.memory-theme-copy strong{font-size:11px}
+.memory-theme-copy small{font-size:9px}
+@media(max-width:520px){
+  .memory-theme-picker{grid-template-columns:minmax(0,1fr);gap:8px;max-height:44vh}
+  .memory-theme-picker button{width:100%;min-width:0;min-height:64px;padding:10px 12px}
+  .memory-theme-copy strong{font-size:11px}
+  .memory-theme-copy small{font-size:9px}
+}
