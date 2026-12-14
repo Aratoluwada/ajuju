@@ -34,7 +34,11 @@ export type RpsPickResult =
   | { ok: true; state: RpsMatchState; roundResolved: boolean }
   | {
       ok: false;
-      reason: "game_finished" | "not_a_player" | "pick_already_locked";
+      reason:
+        | "game_finished"
+        | "not_a_player"
+        | "invalid_pick"
+        | "pick_already_locked";
     };
 
 export function createRpsMatch(
@@ -90,6 +94,10 @@ export function submitRpsPick(
 
   if (!state.playerIds.includes(playerId)) {
     return { ok: false, reason: "not_a_player" };
+  }
+
+  if (pick !== "rock" && pick !== "paper" && pick !== "scissors") {
+    return { ok: false, reason: "invalid_pick" };
   }
 
   if (state.picks[playerId]) {
