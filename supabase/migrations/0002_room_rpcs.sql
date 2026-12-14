@@ -29,7 +29,7 @@ begin
       '' order by position
     )
     into candidate_code
-    from generate_series(1, 6) as position;
+    from generate_series(1, 6) as positions(position);
 
     insert into public.rooms (code, host_user_id, max_players)
     values (candidate_code, current_user_id, p_max_players)
