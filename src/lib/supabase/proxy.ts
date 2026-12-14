@@ -3,6 +3,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "./env";
 
 export async function updateSession(request: NextRequest) {
+  // Allow the app shell to run before a Supabase project has been connected.
+  // Protected data operations still fail closed through the client factories.
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  ) {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
   const { url, anonKey } = getSupabasePublicEnv();
 
@@ -25,8 +34,8 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Refresh and persist the session cookies. Do not use getSession() for
-  // authorization decisions; verify users with getUser() on the server.
+  // Refresh and persist session cookies. Use getUser(), not getSession(),
+  // when a trusted server operation needs to verify the current user.
   await supabase.auth.getUser();
 
   return response;
