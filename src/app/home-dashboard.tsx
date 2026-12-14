@@ -1,142 +1,26 @@
 "use client";
-
 import { useState } from "react";
-
-const games = [
-  { name: "Memory Match", category: "Memory", players: "2–8 players", icon: "▦", tone: "lavender", description: "Flip, remember, and race your friends to find every pair." },
-  { name: "Tic Tac Toe", category: "Strategy", players: "2 players", icon: "×", tone: "peach", description: "A familiar classic. Read the board and make your move." },
-  { name: "Rock Paper Scissors", category: "Quick play", players: "2–8 players", icon: "✊", tone: "mint", description: "Make your pick at the same time. Best of the bunch wins." },
-  { name: "Flag Rush", category: "Geography", players: "2–8 players", icon: "⚑", tone: "blue", description: "Spot the flag before anyone else does." },
-  { name: "Capital Clash", category: "Geography", players: "2–8 players", icon: "⌖", tone: "yellow", description: "Match countries with their capitals under pressure." },
-  { name: "Topic Trivia", category: "Trivia", players: "2–8 players", icon: "?", tone: "pink", description: "Pick a topic, test what you know, and take the bragging rights." },
-];
-
-type Panel = "create" | "join" | null;
-
-export default function HomeDashboard() {
-  const [panel, setPanel] = useState<Panel>(null);
-  const [selectedGame, setSelectedGame] = useState<string | null>(null);
-  const [roomCode, setRoomCode] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const closePanel = () => {
-    setPanel(null);
-    setNotice("");
-  };
-
-  return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <a className="brand" href="/" aria-label="Ajuju home">
-          <span className="brand-mark">a.</span>
-          <span>ajuju</span>
-        </a>
-        <div className="sidebar-label">MENU</div>
-        <nav className="side-nav" aria-label="Main navigation">
-          <a className="nav-link active" href="#home"><span>⌂</span> Home</a>
-          <a className="nav-link" href="#games"><span>▦</span> Explore games</a>
-          <a className="nav-link" href="#friends"><span>♧</span> Friends <i>0</i></a>
-          <a className="nav-link" href="#leaderboard"><span>♜</span> Leaderboard</a>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-tip">
-            <span className="tip-spark">✳</span>
-            <strong>Good games. Great company.</strong>
-            <p>The best part is who you play with.</p>
-          </div>
-          <button className="profile-button" type="button" onClick={() => setNotice("Your profile will be available when accounts are connected.")}>
-            <span className="avatar avatar-self">Y</span>
-            <span className="profile-copy"><strong>Your profile</strong><small>Guest account</small></span>
-            <span className="profile-more">···</span>
-          </button>
-        </div>
-      </aside>
-
-      <section className="main-area" id="home">
-        <header className="topbar">
-          <div className="breadcrumb">PLAYGROUND <span>/</span> HOME</div>
-          <div className="top-actions">
-            <span className="online-indicator"><i /> Multiplayer preview</span>
-            <button className="icon-button" type="button" aria-label="Notifications" onClick={() => setNotice("You’re all caught up.")}>♧</button>
-            <span className="avatar avatar-self top-avatar">Y</span>
-          </div>
-        </header>
-
-        <div className="page-content">
-          <section className="welcome-row">
-            <div>
-              <p className="eyebrow">YOUR FRIENDS ARE YOUR OPPONENTS</p>
-              <h1>Play a little.<br /><span>Laugh a lot.</span></h1>
-              <p className="welcome-description">A little friendly competition goes a long way. Pick a game, invite your people, and let the fun begin.</p>
-              <div className="welcome-actions">
-                <button className="button button-primary" onClick={() => setPanel("create")} type="button"><span>＋</span> Create a room</button>
-                <button className="button button-secondary" onClick={() => setPanel("join")} type="button">Join with a code <span>↗</span></button>
-              </div>
-            </div>
-            <div className="hero-art" aria-label="Illustration of friends playing together">
-              <div className="art-orbit orbit-one" />
-              <div className="art-orbit orbit-two" />
-              <div className="art-star star-one">✳</div><div className="art-star star-two">✦</div>
-              <div className="art-card art-card-back"><span>?</span><small>YOUR MOVE</small></div>
-              <div className="art-card art-card-front"><span>✕</span><small>LET’S PLAY</small></div>
-              <div className="art-dice">⚄</div>
-              <div className="art-caption">GOOD TIMES<br />LOADING...</div>
-            </div>
-          </section>
-
-          <section className="quick-stats" aria-label="Your activity">
-            <div className="stat-item"><span className="stat-icon stat-purple">♧</span><div><strong>0</strong><small>Friends online</small></div></div>
-            <div className="stat-item"><span className="stat-icon stat-orange">♜</span><div><strong>0</strong><small>Games played</small></div></div>
-            <div className="stat-item"><span className="stat-icon stat-green">✧</span><div><strong>0</strong><small>Total points</small></div></div>
-            <div className="stat-note"><span>✦</span> Your next win is waiting.</div>
-          </section>
-
-          <section className="games-section" id="games">
-            <div className="section-heading">
-              <div><p className="eyebrow">FIND YOUR NEXT FAVOURITE</p><h2>Pick your game</h2></div>
-              <a href="#games" className="text-link" onClick={(event) => { event.preventDefault(); setNotice("All six launch games are shown here."); }}>All games <span>↗</span></a>
-            </div>
-            <div className="game-grid">
-              {games.map((game, index) => (
-                <button className="game-card" type="button" key={game.name} onClick={() => setSelectedGame(game.name)}>
-                  <div className={`game-art ${game.tone}`}>
-                    <span className="game-number">0{index + 1}</span>
-                    <span className="game-symbol">{game.icon}</span>
-                    <span className="game-art-label">{game.category.toUpperCase()}</span>
-                  </div>
-                  <div className="game-info"><div><h3>{game.name}</h3><p>{game.players}</p></div><span className="game-arrow">↗</span></div>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="bottom-panels">
-            <div className="empty-panel" id="friends">
-              <div className="panel-icon">♧</div><div><h3>Your people, your party.</h3><p>Add friends and they’ll show up here. Your next game is better together.</p></div>
-              <button type="button" className="small-outline" onClick={() => setNotice("Friend requests will be available when accounts are connected.")}>Find friends <span>↗</span></button>
-            </div>
-            <div className="leader-panel" id="leaderboard">
-              <div className="leader-top"><div><p className="eyebrow">THE FRIENDLY RIVALRY</p><h3>Leaderboard</h3></div><span className="trophy">♜</span></div>
-              <p>Your leaderboard will take shape as you play.</p>
-              <span className="leader-foot">GLOBAL · FRIENDS · YOUR GAMES</span>
-            </div>
-          </section>
-          <footer className="page-footer"><span>© 2026 Ajuju</span><span>Made for the love of playing together <b>✳</b></span></footer>
-        </div>
-      </section>
-
-      {notice && <div className="toast" role="status"><span>✳</span>{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss">×</button></div>}
-
-      {(panel || selectedGame) && (
-        <div className="modal-backdrop" onClick={() => { closePanel(); setSelectedGame(null); }}>
-          <section className="modal" role="dialog" aria-modal="true" aria-label={panel === "create" ? "Create a room" : panel === "join" ? "Join a room" : selectedGame ?? "Game details"} onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close" type="button" onClick={() => { closePanel(); setSelectedGame(null); }} aria-label="Close">×</button>
-            {panel === "create" && <><p className="eyebrow">BRING YOUR PEOPLE TOGETHER</p><h2>Create a room</h2><p className="modal-description">Set up a private room and invite your friends with a simple code.</p><label className="field-label" htmlFor="room-size">Room size</label><select id="room-size" className="field"><option>2 players</option><option>4 players</option><option>6 players</option><option>8 players</option></select><button className="button button-primary modal-action" type="button" onClick={() => setNotice("Room creation will be enabled when the realtime backend is connected.")}>Create room <span>↗</span></button><p className="modal-footnote">Room creation is being connected to the multiplayer service.</p></>}
-            {panel === "join" && <><p className="eyebrow">GOT AN INVITE?</p><h2>Join a room</h2><p className="modal-description">Enter the six-character room code your friend shared with you.</p><label className="field-label" htmlFor="room-code">Room code</label><input id="room-code" className="field code-field" value={roomCode} maxLength={6} onChange={(event) => setRoomCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="E.G. A7K2QX" /><button className="button button-primary modal-action" type="button" disabled={roomCode.length !== 6} onClick={() => setNotice("Joining rooms will be enabled when the realtime backend is connected.")}>Continue <span>↗</span></button><p className="modal-footnote">Room joining is being connected to the multiplayer service.</p></>}
-            {selectedGame && (() => { const game = games.find((item) => item.name === selectedGame); return game ? <><div className={`modal-game-art ${game.tone}`}>{game.icon}</div><p className="eyebrow">{game.category.toUpperCase()} · PHASE 01</p><h2>{game.name}</h2><p className="modal-description">{game.description}</p><p className="player-pill">{game.players}</p><button className="button button-primary modal-action" type="button" onClick={() => { setSelectedGame(null); setPanel("create"); }}>Play with friends <span>↗</span></button></> : null; })()}
-          </section>
-        </div>
-      )}
-    </main>
-  );
+const games=[{id:"memory",name:"Memory Match",tag:"MEMORY",icon:"▦",tone:"lilac",desc:"Flip, remember, and find every pair."},{id:"tic",name:"Tic-Tac-Toe",tag:"STRATEGY",icon:"×",tone:"coral",desc:"Three in a row. Simple to learn, harder to master."},{id:"rps",name:"Rock Paper Scissors",tag:"QUICK PLAY",icon:"✊",tone:"mint",desc:"Make your pick and see who wins."},{id:"flags",name:"Flag Rush",tag:"GEOGRAPHY",icon:"⚑",tone:"sky",desc:"Recognise the flag before the clock runs out."},{id:"capital",name:"Capital Clash",tag:"GEOGRAPHY",icon:"⌖",tone:"butter",desc:"Match countries with their capitals."},{id:"trivia",name:"Topic Trivia",tag:"TRIVIA",icon:"?",tone:"pink",desc:"Choose a topic and test what you know."}];
+type Game=typeof games[number];type Mode="solo"|"computer"|"friends";
+const pairs=["🍉","🌶️","🥁","🦁","🌍","⚽","🪘","🛖"];
+export default function HomeDashboard(){
+const [game,setGame]=useState<Game|null>(null),[mode,setMode]=useState<Mode|null>(null),[cards,setCards]=useState<string[]>([]),[open,setOpen]=useState<number[]>([]),[found,setFound]=useState<number[]>([]),[moves,setMoves]=useState(0),[board,setBoard]=useState<(string|null)[]>(Array(9).fill(null)),[result,setResult]=useState(""),[rps,setRps]=useState(""),[q,setQ]=useState(0),[score,setScore]=useState(0),[feedback,setFeedback]=useState("");
+const questions=[{q:"Which is the capital of Ghana?",a:["Accra","Kumasi","Lagos"],c:0},{q:"Which planet is called the Red Planet?",a:["Venus","Mars","Jupiter"],c:1},{q:"What is the largest ocean?",a:["Atlantic","Indian","Pacific"],c:2},{q:"Which instrument has keys, pedals and strings?",a:["Piano","Drum","Flute"],c:0}];
+const start=(g:Game,m:Mode)=>{setGame(g);setMode(m);setCards([...pairs,...pairs].sort(()=>Math.random()-.5));setOpen([]);setFound([]);setMoves(0);setBoard(Array(9).fill(null));setResult("");setRps("");setQ(0);setScore(0);setFeedback("");};
+const flip=(i:number)=>{if(open.length===2||open.includes(i)||found.includes(i))return;const n=[...open,i];setOpen(n);if(n.length===2){setMoves(v=>v+1);if(cards[n[0]]===cards[n[1]]){setFound(v=>[...v,...n]);setOpen([]);}else window.setTimeout(()=>setOpen([]),750);}};
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const winner=(b:(string|null)[])=>lines.some(([a,c,d])=>b[a]&&b[a]===b[c]&&b[a]===b[d])?b.find((v,i)=>v&&lines.some(([a,c,d])=>(a===i||c===i||d===i)&&b[a]===v&&b[c]===v&&b[d]===v))||"":b.every(Boolean)?"draw":"";
+const tic=(i:number)=>{if(board[i]||winner(board))return;const n=[...board];n[i]="X";setBoard(n);if(winner(n)||n.every(Boolean))return;if(mode==="computer"){const openCells=n.map((v,j)=>v? -1:j).filter(j=>j>=0);const find=(mark:string)=>openCells.find(j=>{const b=[...n];b[j]=mark;return !!winner(b)&&winner(b)!=="draw";});const move=find("O")??find("X")??(n[4]===null?4:openCells[Math.floor(Math.random()*openCells.length)]);window.setTimeout(()=>setBoard(b=>{const x=[...b];if(x[move]===null)x[move]="O";return x;}),250);}};
+const close=()=>{setGame(null);setMode(null);};
+return <main className="play-app"><header className="game-header"><a className="wordmark" href="/">ajuju<span>✳</span></a><nav><a className="active" href="#games">Play</a><a href="#about">About</a></nav><span className="naija-chip">MADE IN NIGERIA 🇳🇬</span></header>
+<section className="welcome"><div className="welcome-copy"><p className="kicker">Ẹ JẸ́ KA ṢERÉ · LET'S PLAY</p><h1>Pick a game.<br/><em>Make a moment.</em></h1><p>Quick games, good people, plenty banter. Play on your own, challenge the computer, or call your friends in.</p><a className="jump-button" href="#games">Find a game ↓</a></div><div className="welcome-doodle"><div className="doodle-card card-one">✦</div><div className="doodle-card card-two">?</div><div className="doodle-token">✕</div><span className="doodle-spark">✳</span><span className="doodle-note">YOUR TURN<br/>TO SHINE</span></div><div className="welcome-stamp">NO PRESSURE.<br/>JUST PLAY.</div></section>
+<section className="games-wrap" id="games"><div className="section-top"><div><p className="kicker">THE PLAYGROUND</p><h2>What are we playing?</h2></div><span className="game-count">06 GAMES · PHASE ONE</span></div><div className="game-shelf">{games.map((g,i)=><button key={g.id} className="game-tile" onClick={()=>{setGame(g);setMode(null);}}><div className={`tile-art ${g.tone}`}><span className="tile-index">0{i+1}</span><span className="tile-icon">{g.icon}</span><span className="tile-category">{g.tag}</span></div><div className="tile-caption"><span><strong>{g.name}</strong><small>{g.desc}</small></span><b>↗</b></div></button>)}</div></section>
+<section className="play-nudge" id="about"><span className="nudge-icon">✳</span><div><strong>Solo mood or squad mood?</strong><p>Play at your own pace, challenge the computer, or bring your people along.</p></div><span className="yoruba-mark">ÀJÚJÚ</span></section><footer className="game-footer"><span>Made with ❤️ in Nigeria</span><span>Ẹ ṣeré dáadáa — play well.</span><span>© Ajuju 2026</span></footer>
+{game&&!mode&&<div className="overlay" onClick={close}><section className="mode-sheet" onClick={e=>e.stopPropagation()}><button className="sheet-close" onClick={close}>×</button><div className={`sheet-art ${game.tone}`}>{game.icon}</div><p className="kicker">{game.tag} · PHASE ONE</p><h2>{game.name}</h2><p className="sheet-description">{game.desc}</p><p className="mode-question">How do you want to play?</p><div className="mode-options"><button onClick={()=>start(game,"solo")}><span>🧩</span><span><strong>Just me</strong><small>Play solo and beat your personal best.</small></span><b>→</b></button><button onClick={()=>start(game,"computer")}><span>🤖</span><span><strong>Vs computer</strong><small>Challenge an Ajuju computer opponent.</small></span><b>→</b></button><button onClick={()=>{setMode("friends");setFeedback("Friend rooms are being connected. Multiplayer will be available here.");}}><span>👯</span><span><strong>Play with friends</strong><small>Create a room or join with a code.</small></span><b>→</b></button></div>{feedback&&<p className="inline-note">{feedback}</p>}</section></div>}
+{game&&mode&&mode!=="friends"&&<div className="overlay" onClick={close}><section className="game-sheet" onClick={e=>e.stopPropagation()}><div className="game-sheet-head"><button className="back-button" onClick={()=>setMode(null)}>← Games</button><span className="mode-label">{mode==="solo"?"SOLO PLAY":"VS COMPUTER"}</span><button className="sheet-close" onClick={close}>×</button></div><p className="kicker">{game.tag}</p><h2>{game.name}</h2>
+{game.id==="memory"&&<><p className="game-instruction">Find all eight pairs. Take your time and remember the cards.</p><div className="memory-meta"><span>MOVES <b>{moves}</b></span><span>PAIRS <b>{found.length/2}/8</b></span></div><div className="memory-board">{cards.map((v,i)=><button key={i} className={`memory-card ${open.includes(i)||found.includes(i)?"revealed":""} ${found.includes(i)?"matched":""}`} onClick={()=>flip(i)}>{open.includes(i)||found.includes(i)?v:"✳"}</button>)}</div>{found.length===16&&<p className="win-message">You did it! All pairs in {moves} moves. <button onClick={()=>start(game,mode)}>Play again</button></p>}</>}
+{game.id==="tic"&&<><p className="game-instruction">{mode==="computer"?"You are X. The computer is O.":"Take turns on the same device."}</p><div className="tic-status">{winner(board)?winner(board)==="draw"?"It's a draw!":winner(board)+" wins!":mode==="computer"?"Your turn · X":"X starts"}</div><div className="tic-board">{board.map((v,i)=><button key={i} disabled={!!v||!!winner(board)} className={v==="X"?"mark-x":v==="O"?"mark-o":""} onClick={()=>tic(i)}>{v}</button>)}</div>{winner(board)&&<button className="restart-button" onClick={()=>start(game,mode)}>Play again</button>}</>}
+{game.id==="rps"&&<><p className="game-instruction">Choose your move. The computer will make its choice.</p><div className="rps-choices">{["Rock","Paper","Scissors"].map((v,i)=><button key={v} onClick={()=>{const cpu=["Rock","Paper","Scissors"][Math.floor(Math.random()*3)];const win=v===cpu?"Draw":(v==="Rock"&&cpu==="Scissors")||(v==="Paper"&&cpu==="Rock")||(v==="Scissors"&&cpu==="Paper")?"You win!":"Computer wins";setRps(`You: ${v} · Computer: ${cpu} · ${win}`);}}><span>{["✊","✋","✌️"][i]}</span>{v}</button>)}</div>{rps&&<p className="result-banner">{rps}</p>}</>}
+{["flags","capital","trivia"].includes(game.id)&&<><p className="game-instruction">A quick knowledge round. Choose the right answer.</p><div className="quiz-card"><span>QUESTION {Math.min(q+1,4)} / 4</span><h3>{questions[q%4].q}</h3>{questions[q%4].a.map((a,i)=><button key={a} onClick={()=>{if(i===questions[q%4].c)setScore(s=>s+1);setFeedback(i===questions[q%4].c?"Correct!":"Not quite.");setQ(v=>v+1);}}>{a}</button>)}{feedback&&<p>{feedback}</p>}{q>=4&&<strong>Your score: {score} / 4</strong>}</div><p className="inline-note">Playable starter quiz. Dedicated flag, capital and topic question sets are next.</p></>}
+</section></div>}</main>;
 }
