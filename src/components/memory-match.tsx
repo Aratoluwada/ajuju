@@ -2,64 +2,84 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Tech = { id: string; name: string; mark: string; tone: string };
-type Card = { id: number; tech: Tech };
+type MatchItem = { id: string; name: string; mark: string; tone: string };
+type Card = { id: number; item: MatchItem };
 type Best = { moves: number; seconds: number };
+type Theme = { id: string; name: string; description: string; icon: string; cards: MatchItem[] };
 
-const TEAMS: { id: string; name: string; description: string; cards: Tech[] }[] = [
+const THEMES: Theme[] = [
   {
-    id: "frontend",
-    name: "Frontend Squad",
-    description: "The tools behind the interfaces.",
+    id: "developers", name: "Developer World", description: "Languages, frameworks and tools.", icon: "⌘",
     cards: [
-      { id: "html", name: "HTML", mark: "5", tone: "html" },
-      { id: "css", name: "CSS", mark: "#", tone: "css" },
-      { id: "js", name: "JavaScript", mark: "JS", tone: "js" },
-      { id: "react", name: "React", mark: "⚛", tone: "react" },
-      { id: "bootstrap", name: "Bootstrap", mark: "B", tone: "bootstrap" },
-      { id: "vite", name: "Vite", mark: "ϟ", tone: "vite" },
-      { id: "git", name: "Git", mark: "◆", tone: "git" },
-      { id: "github", name: "GitHub", mark: "◉", tone: "github" },
-    ],
+      ["html","HTML","5"],["css","CSS","#"],["javascript","JavaScript","JS"],["typescript","TypeScript","TS"],
+      ["react","React","⚛"],["nextjs","Next.js","N"],["vite","Vite","ϟ"],["node","Node.js","⬡"],
+      ["python","Python","Py"],["cpp","C++","C++"],["git","Git","◆"],["github","GitHub","◉"],
+      ["firebase","Firebase","ϟ"],["figma","Figma","F"],["arduino","Arduino","⌁"],["esp32","ESP32","32"],
+      ["autocad","AutoCAD","A"],["docker","Docker","▣"],["mongodb","MongoDB","M"],["tailwind","Tailwind","≈"],
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"developer"})),
   },
   {
-    id: "engineering",
-    name: "Hardware Squad",
-    description: "Embedded systems, electronics and engineering.",
+    id: "food", name: "Food & Snacks", description: "A little bit of everything delicious.", icon: "🍉",
     cards: [
-      { id: "cpp", name: "C++", mark: "C++", tone: "cpp" },
-      { id: "arduino", name: "Arduino", mark: "⌁", tone: "arduino" },
-      { id: "esp32", name: "ESP32", mark: "32", tone: "esp32" },
-      { id: "mqtt", name: "HiveMQ · MQTT", mark: "MQ", tone: "mqtt" },
-      { id: "autocad", name: "AutoCAD", mark: "A", tone: "autocad" },
-      { id: "onshape", name: "Onshape", mark: "O", tone: "onshape" },
-      { id: "fritzing", name: "Fritzing", mark: "F", tone: "fritzing" },
-      { id: "cirkit", name: "Cirkit Designer", mark: "C", tone: "cirkit" },
-    ],
+      ["jollof","Jollof rice","🍚"],["pizza","Pizza","🍕"],["burger","Burger","🍔"],["suya","Suya","🍢"],
+      ["icecream","Ice cream","🍦"],["doughnut","Doughnut","🍩"],["watermelon","Watermelon","🍉"],["banana","Banana","🍌"],
+      ["taco","Taco","🌮"],["sushi","Sushi","🍣"],["popcorn","Popcorn","🍿"],["pineapple","Pineapple","🍍"],
+      ["plantain","Plantain","🍌"],["cake","Cake","🎂"],["fries","Fries","🍟"],["pepper","Pepper","🌶️"],
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"food"})),
   },
   {
-    id: "fullstack",
-    name: "Full Developer Team",
-    description: "A mix of frontend, tools and engineering.",
+    id: "animals", name: "Animal Kingdom", description: "Wild, cute and wonderfully weird.", icon: "🦁",
     cards: [
-      { id: "html", name: "HTML", mark: "5", tone: "html" },
-      { id: "css", name: "CSS", mark: "#", tone: "css" },
-      { id: "js", name: "JavaScript", mark: "JS", tone: "js" },
-      { id: "react", name: "React", mark: "⚛", tone: "react" },
-      { id: "bootstrap", name: "Bootstrap", mark: "B", tone: "bootstrap" },
-      { id: "vite", name: "Vite", mark: "ϟ", tone: "vite" },
-      { id: "git", name: "Git", mark: "◆", tone: "git" },
-      { id: "github", name: "GitHub", mark: "◉", tone: "github" },
-      { id: "firebase", name: "Firebase", mark: "ϟ", tone: "firebase" },
-      { id: "cpp", name: "C++", mark: "C++", tone: "cpp" },
-      { id: "arduino", name: "Arduino", mark: "⌁", tone: "arduino" },
-      { id: "esp32", name: "ESP32", mark: "32", tone: "esp32" },
-      { id: "mqtt", name: "HiveMQ · MQTT", mark: "MQ", tone: "mqtt" },
-      { id: "autocad", name: "AutoCAD", mark: "A", tone: "autocad" },
-      { id: "onshape", name: "Onshape", mark: "O", tone: "onshape" },
-      { id: "fritzing", name: "Fritzing", mark: "F", tone: "fritzing" },
-      { id: "cirkit", name: "Cirkit Designer", mark: "C", tone: "cirkit" },
-    ],
+      ["lion","Lion","🦁"],["elephant","Elephant","🐘"],["giraffe","Giraffe","🦒"],["monkey","Monkey","🐒"],
+      ["panda","Panda","🐼"],["fox","Fox","🦊"],["turtle","Turtle","🐢"],["dolphin","Dolphin","🐬"],
+      ["eagle","Eagle","🦅"],["penguin","Penguin","🐧"],["frog","Frog","🐸"],["butterfly","Butterfly","🦋"],
+      ["shark","Shark","🦈"],["rabbit","Rabbit","🐰"],["zebra","Zebra","🦓"],["owl","Owl","🦉"],
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"animals"})),
+  },
+  {
+    id: "sports", name: "Sports & Games", description: "For the competitive ones.", icon: "🏆",
+    cards: [
+      ["football","Football","⚽"],["basketball","Basketball","🏀"],["tennis","Tennis","🎾"],["volleyball","Volleyball","🏐"],
+      ["cricket","Cricket","🏏"],["baseball","Baseball","⚾"],["rugby","Rugby","🏉"],["badminton","Badminton","🏸"],
+      ["boxing","Boxing","🥊"],["cycling","Cycling","🚴"],["swimming","Swimming","🏊"],["golf","Golf","⛳"],
+      ["chess","Chess","♟️"],["bowling","Bowling","🎳"],["skateboard","Skateboarding","🛹"],["racing","Racing","🏎️"],
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"sports"})),
+  },
+  {
+    id: "music", name: "Music & Vibes", description: "Instruments, sounds and good energy.", icon: "🎧",
+    cards: [
+      ["headphones","Headphones","🎧"],["guitar","Guitar","🎸"],["piano","Piano","🎹"],["drums","Drums","🥁"],
+      ["microphone","Microphone","🎤"],["trumpet","Trumpet","🎺"],["saxophone","Saxophone","🎷"],["violin","Violin","🎻"],
+      ["speaker","Speaker","🔊"],["notes","Music notes","🎶"],["dj","DJ","🎛️"],["radio","Radio","📻"],
+      ["cassette","Cassette","📼"],["vinyl","Vinyl","💿"],["concert","Concert","🎫"],["dance","Dance","💃"],
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"music"})),
+  },
+  {
+    id: "space", name: "Space & Science", description: "Big ideas from a bigger universe.", icon: "🚀",
+    cards: [
+      ["rocket","Rocket","🚀"],["planet","Planet","🪐"],["moon","Moon","🌙"],["sun","Sun","☀️"],
+      ["star","Star","⭐"],["astronaut","Astronaut","🧑‍🚀"],["telescope","Telescope","🔭"],["alien","Alien","👽"],
+      ["satellite","Satellite","🛰️"],["comet","Comet","☄️"],["atom","Atom","⚛️"],["microscope","Microscope","🔬"],
+      ["magnet","Magnet","🧲"],["dna","DNA","🧬"],["testtube","Test tube","🧪"],["earth","Earth","🌍"],
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"space"})),
+  },
+  {
+    id: "travel", name: "Around the World", description: "Landmarks, transport and adventures.", icon: "🌍",
+    cards: [
+      ["airplane","Airplane","✈️"],["train","Train","🚆"],["ship","Ship","🚢"],["bus","Bus","🚌"],
+      ["car","Car","🚗"],["bicycle","Bicycle","🚲"],["compass","Compass","🧭"],["suitcase","Suitcase","🧳"],
+      ["beach","Beach","🏖️"],["mountain","Mountain","⛰️"],["tent","Tent","⛺"],["camera","Camera","📷"],
+      ["paris","Paris","🗼"],["london","London","🎡"],["pyramid","Pyramids","🔺"],["map","Map","🗺️"],
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"travel"})),
+  },
+  {
+    id: "everyday", name: "Everyday Things", description: "The familiar stuff all around us.", icon: "🎒",
+    cards: [
+      ["phone","Phone","📱"],["laptop","Laptop","💻"],["watch","Watch","⌚"],["key","Key","🔑"],
+      ["book","Book","📚"],["umbrella","Umbrella","☂️"],["glasses","Glasses","👓"],["backpack","Backpack","🎒"],
+      ["lamp","Lamp","💡"],["chair","Chair","🪑"],["clock","Clock","🕒"],["toothbrush","Toothbrush","🪥"],
+      ["football","Football","⚽"],["gift","Gift","🎁"],["envelope","Envelope","✉️"],["scissors","Scissors","✂️"],
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"everyday"})),
   },
 ];
 
@@ -78,11 +98,11 @@ const shuffle = <T,>(items: T[]) => {
   return copy;
 };
 
-const makeCards = (teamId: string, pairs: number): Card[] => {
-  const team = TEAMS.find((item) => item.id === teamId) ?? TEAMS[0];
-  return shuffle(shuffle(team.cards).slice(0, pairs).flatMap((tech, index) => [
-    { id: index * 2, tech },
-    { id: index * 2 + 1, tech },
+const makeCards = (themeId: string, pairs: number): Card[] => {
+  const theme = THEMES.find((item) => item.id === themeId) ?? THEMES[0];
+  return shuffle(shuffle(theme.cards).slice(0, pairs).flatMap((item, index) => [
+    { id: index * 2, item },
+    { id: index * 2 + 1, item },
   ]));
 };
 
@@ -90,9 +110,9 @@ const formatTime = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 export default function MemoryMatch() {
-  const [teamId, setTeamId] = useState("frontend");
+  const [themeId, setThemeId] = useState("developers");
   const [pairs, setPairs] = useState(6);
-  const [cards, setCards] = useState<Card[]>(() => makeCards("frontend", 6));
+  const [cards, setCards] = useState<Card[]>(() => makeCards("developers", 6));
   const [opened, setOpened] = useState<number[]>([]);
   const [matched, setMatched] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
@@ -101,22 +121,19 @@ export default function MemoryMatch() {
   const [best, setBest] = useState<Record<string, Best>>({});
   const mismatchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const team = TEAMS.find((item) => item.id === teamId) ?? TEAMS[0];
+  const theme = THEMES.find((item) => item.id === themeId) ?? THEMES[0];
   const level = LEVELS.find((item) => item.pairs === pairs) ?? LEVELS[1];
   const complete = matched.length === pairs;
   const failed = moves >= level.moveLimit && !complete;
   const finished = complete || failed;
-  const bestKey = `${teamId}-${pairs}`;
+  const bestKey = `${themeId}-${pairs}`;
   const bestHere = best[bestKey];
   const remaining = Math.max(0, level.moveLimit - moves);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      try {
-        setBest(JSON.parse(localStorage.getItem("ajuju-memory-best-v2") || "{}"));
-      } catch {
-        setBest({});
-      }
+      try { setBest(JSON.parse(localStorage.getItem("ajuju-memory-best-v3") || "{}")); }
+      catch { setBest({}); }
     }, 0);
     return () => window.clearTimeout(id);
   }, []);
@@ -131,20 +148,13 @@ export default function MemoryMatch() {
     if (!complete) return;
     const id = window.setTimeout(() => {
       let saved: Record<string, Best> = {};
-      try {
-        saved = JSON.parse(localStorage.getItem("ajuju-memory-best-v2") || "{}");
-      } catch {
-        saved = {};
-      }
+      try { saved = JSON.parse(localStorage.getItem("ajuju-memory-best-v3") || "{}"); }
+      catch { saved = {}; }
       const old = saved[bestKey];
       if (!old || moves < old.moves || (moves === old.moves && seconds < old.seconds)) {
         const next = { ...saved, [bestKey]: { moves, seconds } };
         setBest(next);
-        try {
-          localStorage.setItem("ajuju-memory-best-v2", JSON.stringify(next));
-        } catch {
-          // Best scores remain available for the current session.
-        }
+        try { localStorage.setItem("ajuju-memory-best-v3", JSON.stringify(next)); } catch { /* optional local record */ }
       }
     }, 0);
     return () => window.clearTimeout(id);
@@ -154,11 +164,11 @@ export default function MemoryMatch() {
     if (mismatchTimeout.current) window.clearTimeout(mismatchTimeout.current);
   }, []);
 
-  const reset = (nextTeam = teamId, nextPairs = pairs) => {
+  const reset = (nextTheme = themeId, nextPairs = pairs) => {
     if (mismatchTimeout.current) window.clearTimeout(mismatchTimeout.current);
-    setTeamId(nextTeam);
+    setThemeId(nextTheme);
     setPairs(nextPairs);
-    setCards(makeCards(nextTeam, nextPairs));
+    setCards(makeCards(nextTheme, nextPairs));
     setOpened([]);
     setMatched([]);
     setMoves(0);
@@ -169,17 +179,15 @@ export default function MemoryMatch() {
   const flip = (cardId: number) => {
     if (finished || opened.length === 2 || opened.includes(cardId)) return;
     const card = cards.find((item) => item.id === cardId);
-    if (!card || matched.includes(card.tech.id)) return;
-
+    if (!card || matched.includes(card.item.id)) return;
     setStarted(true);
     const next = [...opened, cardId];
     setOpened(next);
-
     if (next.length === 2) {
       setMoves((value) => value + 1);
       const [first, second] = next.map((id) => cards.find((item) => item.id === id)!);
-      if (first.tech.id === second.tech.id) {
-        setMatched((value) => [...value, first.tech.id]);
+      if (first.item.id === second.item.id) {
+        setMatched((value) => [...value, first.item.id]);
         setOpened([]);
       } else {
         mismatchTimeout.current = window.setTimeout(() => {
@@ -192,34 +200,23 @@ export default function MemoryMatch() {
 
   return (
     <div className="memory-game">
-      <p className="game-instruction">Pick a developer team, then match the technology cards before you run out of moves. Your timer tracks how quickly you finish.</p>
+      <p className="game-instruction">Choose a theme, then find matching pairs. Every theme has its own collection of cards. Beat your move limit and personal best!</p>
 
-      <div className="memory-team-picker" aria-label="Choose a card team">
-        {TEAMS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            className={teamId === option.id ? "selected" : ""}
-            onClick={() => reset(option.id, pairs)}
-            aria-pressed={teamId === option.id}
-          >
-            <strong>{option.name}</strong>
-            <small>{option.description}</small>
+      <div className="memory-theme-picker" aria-label="Choose a card theme">
+        {THEMES.map((option) => (
+          <button key={option.id} type="button" className={themeId === option.id ? "selected" : ""}
+            onClick={() => reset(option.id, pairs)} aria-pressed={themeId === option.id}>
+            <span className="memory-theme-icon">{option.icon}</span>
+            <span className="memory-theme-copy"><strong>{option.name}</strong><small>{option.description}</small></span>
           </button>
         ))}
       </div>
 
       <div className="memory-levels">
         {LEVELS.map((option) => (
-          <button
-            key={option.pairs}
-            type="button"
-            className={pairs === option.pairs ? "selected" : ""}
-            onClick={() => reset(teamId, option.pairs)}
-            aria-pressed={pairs === option.pairs}
-          >
-            {option.label}
-            <small>{option.pairs} pairs</small>
+          <button key={option.pairs} type="button" className={pairs === option.pairs ? "selected" : ""}
+            onClick={() => reset(themeId, option.pairs)} aria-pressed={pairs === option.pairs}>
+            {option.label}<small>{option.pairs} pairs</small>
           </button>
         ))}
       </div>
@@ -229,49 +226,37 @@ export default function MemoryMatch() {
         <span>TIME <b>{formatTime(seconds)}</b></span>
         <span>PAIRS <b>{matched.length}/{pairs}</b></span>
       </div>
-      <p className="memory-moves-left">{remaining} moves left · {team.name}</p>
+      <p className="memory-moves-left">{remaining} moves left · {theme.name}</p>
 
       <div className={`memory-board memory-board-${pairs}`}>
         {cards.map((card) => {
-          const shown = opened.includes(card.id) || matched.includes(card.tech.id);
-          const isMatched = matched.includes(card.tech.id);
+          const shown = opened.includes(card.id) || matched.includes(card.item.id);
+          const isMatched = matched.includes(card.item.id);
           return (
-            <button
-              key={card.id}
-              type="button"
-              aria-label={shown ? card.tech.name : "Hidden technology card"}
-              aria-pressed={shown}
-              disabled={finished || isMatched || opened.includes(card.id) || opened.length === 2}
+            <button key={card.id} type="button" aria-label={shown ? card.item.name : "Hidden card"}
+              aria-pressed={shown} disabled={finished || isMatched || opened.includes(card.id) || opened.length === 2}
               className={`memory-card memory-tech-card ${shown ? "revealed" : ""} ${isMatched ? "matched" : ""}`}
-              onClick={() => flip(card.id)}
-            >
-              {shown ? (
-                <>
-                  <span className={`memory-tech-mark ${card.tech.tone}`}>{card.tech.mark}</span>
-                  <span className="memory-tech-name">{card.tech.name}</span>
-                </>
-              ) : <span className="memory-card-back">✳</span>}
+              onClick={() => flip(card.id)}>
+              {shown ? <>
+                <span className={`memory-tech-mark ${card.item.tone}`}>{card.item.mark}</span>
+                <span className="memory-tech-name">{card.item.name}</span>
+              </> : <span className="memory-card-back">✳</span>}
             </button>
           );
         })}
       </div>
 
-      {complete && (
-        <div className="memory-outcome win-message" role="status">
-          <strong>Developer team complete!</strong>
-          <span>You matched all {pairs} pairs in {moves} moves and {formatTime(seconds)}.</span>
-          {bestHere && <small>Personal best: {bestHere.moves} moves · {formatTime(bestHere.seconds)}</small>}
-          <button type="button" onClick={() => reset()}>Play again</button>
-        </div>
-      )}
-      {failed && (
-        <div className="memory-outcome memory-loss" role="status">
-          <strong>Out of moves!</strong>
-          <span>You found {matched.length} of {pairs} pairs. Give the team another try.</span>
-          <button type="button" onClick={() => reset()}>Try again</button>
-        </div>
-      )}
-
+      {complete && <div className="memory-outcome win-message" role="status">
+        <strong>Theme mastered!</strong>
+        <span>You matched all {pairs} pairs in {moves} moves and {formatTime(seconds)}.</span>
+        {bestHere && <small>Personal best: {bestHere.moves} moves · {formatTime(bestHere.seconds)}</small>}
+        <button type="button" onClick={() => reset()}>Play again</button>
+      </div>}
+      {failed && <div className="memory-outcome memory-loss" role="status">
+        <strong>Out of moves!</strong>
+        <span>You found {matched.length} of {pairs} pairs. Try the theme again.</span>
+        <button type="button" onClick={() => reset()}>Try again</button>
+      </div>}
       {!finished && <button type="button" className="restart-button" onClick={() => reset()}>Shuffle cards</button>}
     </div>
   );
