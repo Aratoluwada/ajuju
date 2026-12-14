@@ -119,7 +119,7 @@ export default function MemoryMatch() {
   const [seconds, setSeconds] = useState(0);
   const [started, setStarted] = useState(false);
   const [best, setBest] = useState<Record<string, Best>>({});
-  const mismatchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mismatchTimeout = useRef<number | null>(null);
 
   const theme = THEMES.find((item) => item.id === themeId) ?? THEMES[0];
   const level = LEVELS.find((item) => item.pairs === pairs) ?? LEVELS[1];
