@@ -118,6 +118,7 @@ export default function MemoryMatch() {
   const [moves, setMoves] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [started, setStarted] = useState(false);
+  const [setupComplete, setSetupComplete] = useState(false);
   const [best, setBest] = useState<Record<string, Best>>({});
   const mismatchTimeout = useRef<number | null>(null);
 
@@ -174,6 +175,7 @@ export default function MemoryMatch() {
     setMoves(0);
     setSeconds(0);
     setStarted(false);
+    setSetupComplete(false);
   };
 
   const flip = (cardId: number) => {
