@@ -20,7 +20,10 @@ export default function MemoryMatch() {
   const fmt = (n:number) => `${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
 
   useEffect(() => {
-    try { setBest(JSON.parse(localStorage.getItem("ajuju-memory-best") || "{}")); } catch {}
+    const id = window.setTimeout(() => {
+      try { setBest(JSON.parse(localStorage.getItem("ajuju-memory-best") || "{}")); } catch {}
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
   useEffect(() => {
     if (!started || complete) return;
@@ -29,12 +32,17 @@ export default function MemoryMatch() {
   },[started,complete]);
   useEffect(() => {
     if (!complete) return;
-    const old = best[pairs];
-    if (!old || moves < old.moves || (moves === old.moves && seconds < old.seconds)) {
-      const next = {...best,[pairs]:{moves,seconds}};
-      setBest(next);
-      try { localStorage.setItem("ajuju-memory-best",JSON.stringify(next)); } catch {}
-    }
+    const id = window.setTimeout(() => {
+      let saved:Record<number,{moves:number;seconds:number}> = {};
+      try { saved = JSON.parse(localStorage.getItem("ajuju-memory-best") || "{}"); } catch {}
+      const old = saved[pairs];
+      if (!old || moves < old.moves || (moves === old.moves && seconds < old.seconds)) {
+        const next = {...saved,[pairs]:{moves,seconds}};
+        setBest(next);
+        try { localStorage.setItem("ajuju-memory-best",JSON.stringify(next)); } catch {}
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
   },[complete]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reset = (count = pairs) => {
