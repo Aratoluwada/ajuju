@@ -95,3 +95,41 @@
 .memory-only-screen .memory-setup .memory-theme-picker{max-height:42vh;overflow:auto}
 .memory-only-screen .memory-outcome{margin-top:20px;text-align:center}
 @media(max-width:600px){.memory-only-screen{padding:12px}.memory-only-screen .memory-playing .memory-meta{margin-bottom:15px}.memory-only-screen .memory-playing .memory-card{min-height:clamp(76px,23vw,112px);border-radius:12px}}
+
+
+/* Football Trivia */
+.football-trivia{max-width:620px;margin:0 auto;padding:8px 0 4px}
+.football-intro{text-align:center;padding:8px 8px 22px}
+.football-ball{display:grid;place-items:center;width:72px;height:72px;border-radius:22px;background:#e2f1e6;color:#328253;font-size:39px;margin:0 auto 17px}
+.football-intro h2,.football-finished h2{font:700 clamp(23px,4vw,31px)/1.12 'Space Grotesk';letter-spacing:-1px;margin:0 auto 9px;max-width:430px}
+.football-intro>p:last-child,.football-finished>p:not(.kicker):not(.football-final-score){font-size:12px;line-height:1.6;color:#89828e;max-width:380px;margin:0 auto}
+.football-label,.football-question-category{font-size:9px;font-weight:800;letter-spacing:1.3px;color:#928b96;margin:17px 0 9px}
+.football-categories{display:flex;flex-wrap:wrap;gap:7px}
+.football-categories button{flex:1 1 auto;border:1px solid #ece7df;border-radius:999px;background:#fff;padding:9px 13px;font-size:10px;font-weight:700;color:#6d6573}
+.football-categories button.selected{background:#e7f2e9;border-color:#a9d0b3;color:#28794a}
+.football-round-note{font-size:10px;color:#928b96;margin:13px 0 17px}
+.football-start{display:flex;align-items:center;justify-content:center;gap:24px;width:100%;border:0;border-radius:10px;background:#28794a;color:#fff;padding:13px 18px;font-size:12px;font-weight:800}
+.football-start:disabled{opacity:.45;cursor:not-allowed}
+.football-progress{display:flex;justify-content:space-between;font-size:9px;font-weight:800;letter-spacing:1px;color:#89828e}
+.football-progress-track{height:6px;background:#edf0e9;border-radius:99px;overflow:hidden;margin:10px 0 23px}
+.football-progress-track span{display:block;height:100%;background:#4c9a68;border-radius:99px;transition:width .2s}
+.football-question-category{color:#4c9067;margin-bottom:8px}
+.football-question{font:700 clamp(21px,4vw,28px)/1.2 'Space Grotesk';letter-spacing:-.7px;margin:0 0 19px}
+.football-options{display:grid;gap:9px}
+.football-options button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #eae6df;border-radius:11px;background:#fff;padding:12px;font-size:12px;font-weight:700;color:#393340}
+.football-options button>span{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:8px;background:#f2efe9;color:#81798a;font-size:10px}
+.football-options button.selected{border-color:#9cbd9f;background:#f6fbf6}
+.football-options button.correct{border-color:#8fc49b;background:#edf7ef;color:#28794a}
+.football-options button.wrong{border-color:#e4a39a;background:#fff2ef;color:#a64e43}
+.football-options button>b{margin-left:auto;font-size:17px}
+.football-explanation{margin-top:13px;padding:12px 14px;border-radius:10px;background:#f1f7f0}
+.football-explanation strong{font:700 12px 'Space Grotesk';color:#28794a}
+.football-explanation p{font-size:10px;line-height:1.5;color:#6e786f;margin:4px 0 0}
+.football-next{margin-top:17px}
+.football-finished{text-align:center;padding:22px 0}
+.football-finished .football-ball{margin-bottom:18px}
+.football-final-score{font:700 54px 'Space Grotesk';letter-spacing:-3px;color:#28794a;margin:19px 0 4px}
+.football-final-score small{font-size:19px;color:#a49ba6;letter-spacing:0}
+.football-finished .football-start{margin-top:22px}
+.football-secondary{display:block;margin:12px auto 0;border:0;background:none;color:#7862b2;font-size:11px;font-weight:800;padding:8px}
+@media(max-width:520px){.football-trivia{padding-top:2px}.football-intro{padding-bottom:15px}.football-categories{gap:6px}.football-categories button{padding:8px 10px;font-size:9px}.football-question{font-size:22px}.football-options button{padding:10px;font-size:11px}}
