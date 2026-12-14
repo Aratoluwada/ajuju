@@ -175,7 +175,7 @@ create table public.player_reports (
   reason text not null check (
     reason in ('inappropriate_name', 'harassment', 'cheating', 'other')
   ),
-  details text,
+  details text check (details is null or char_length(details) <= 500),
   status text not null default 'open' check (
     status in ('open', 'reviewing', 'resolved', 'dismissed')
   ),
@@ -300,14 +300,8 @@ create policy "friendships_select_participant"
   on public.friendships for select to authenticated
   using (user_id = (select auth.uid()) or friend_id = (select auth.uid()));
 
-create policy "friendships_request_self"
-  on public.friendships for insert to authenticated
-  with check (user_id = (select auth.uid()) and user_id <> friend_id);
-
-create policy "friendships_accept_receiver"
-  on public.friendships for update to authenticated
-  using (friend_id = (select auth.uid()) and status = 'pending')
-  with check (friend_id = (select auth.uid()) and status = 'accepted');
+-- Friend requests and acceptance are handled by trusted server operations so
+-- callers cannot forge the other side of a friendship or bypass rate limits.
 
 create policy "blocks_select_blocker"
   on public.player_blocks for select to authenticated
