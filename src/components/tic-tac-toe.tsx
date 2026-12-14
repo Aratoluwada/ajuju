@@ -37,7 +37,9 @@ export default function TicTacToe({mode}:Props) {
   useEffect(()=>{
     if(!result||scored.current)return;
     scored.current=true;
-    setScore(s=>({...s,[result.winner]:s[result.winner as keyof typeof s]+1}));
+    const winner=result.winner as "X"|"O"|"draw";
+    const id=window.setTimeout(()=>setScore(s=>({...s,[winner]:s[winner]+1})),0);
+    return ()=>window.clearTimeout(id);
   },[result]);
   useEffect(()=>{
     if(!cpuTurn)return;
