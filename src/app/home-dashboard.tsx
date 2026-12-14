@@ -2,6 +2,7 @@
 import { useState } from "react";
 import WordGuess from "@/components/word-guess";
 import MemoryMatch from "@/components/memory-match";
+import RockPaperScissors from "@/components/rock-paper-scissors";
 const games=[{id:"memory",name:"Memory Match",tag:"MEMORY",icon:"▦",tone:"lilac",desc:"Flip, remember, and find every pair."},{id:"tic",name:"Tic-Tac-Toe",tag:"STRATEGY",icon:"×",tone:"coral",desc:"Three in a row. Simple to learn, harder to master."},{id:"rps",name:"Rock Paper Scissors",tag:"QUICK PLAY",icon:"✊",tone:"mint",desc:"Make your pick and see who wins."},{id:"flags",name:"Flag Rush",tag:"GEOGRAPHY",icon:"⚑",tone:"sky",desc:"Recognise the flag before the clock runs out."},{id:"capital",name:"Capital Clash",tag:"GEOGRAPHY",icon:"⌖",tone:"butter",desc:"Match countries with their capitals."},{id:"trivia",name:"Topic Trivia",tag:"TRIVIA",icon:"?",tone:"pink",desc:"Choose a topic and test what you know."},{id:"word_guess",name:"Word Guess",tag:"WORD GAME",icon:"▤",tone:"lilac",desc:"Find the five-letter word in six tries."}];
 type Game=typeof games[number];type Mode="solo"|"computer"|"friends";
 const pairs=["🍉","🌶️","🥁","🦁","🌍","⚽","🪘","🛖"];
@@ -23,7 +24,7 @@ return <main className="play-app"><header className="game-header"><a className="
 {game.id==="word_guess"&&<WordGuess/>}
 {game.id==="memory"&&<MemoryMatch/>}
 {game.id==="tic"&&<><p className="game-instruction">{mode==="computer"?"You are X. The computer is O.":"Take turns on the same device."}</p><div className="tic-status">{winner(board)?winner(board)==="draw"?"It's a draw!":winner(board)+" wins!":mode==="computer"?"Your turn · X":"X starts"}</div><div className="tic-board">{board.map((v,i)=><button key={i} disabled={!!v||!!winner(board)} className={v==="X"?"mark-x":v==="O"?"mark-o":""} onClick={()=>tic(i)}>{v}</button>)}</div>{winner(board)&&<button className="restart-button" onClick={()=>start(game,mode)}>Play again</button>}</>}
-{game.id==="rps"&&<><p className="game-instruction">Choose your move. The computer will make its choice.</p><div className="rps-choices">{["Rock","Paper","Scissors"].map((v,i)=><button key={v} onClick={()=>{const cpu=["Rock","Paper","Scissors"][Math.floor(Math.random()*3)];const win=v===cpu?"Draw":(v==="Rock"&&cpu==="Scissors")||(v==="Paper"&&cpu==="Rock")||(v==="Scissors"&&cpu==="Paper")?"You win!":"Computer wins";setRps(`You: ${v} · Computer: ${cpu} · ${win}`);}}><span>{["✊","✋","✌️"][i]}</span>{v}</button>)}</div>{rps&&<p className="result-banner">{rps}</p>}</>}
+{game.id==="rps"&&<RockPaperScissors/>}
 {["flags","capital","trivia"].includes(game.id)&&<><p className="game-instruction">A quick knowledge round. Choose the right answer.</p><div className="quiz-card"><span>QUESTION {Math.min(q+1,4)} / 4</span><h3>{questions[q%4].q}</h3>{questions[q%4].a.map((a,i)=><button key={a} onClick={()=>{if(i===questions[q%4].c)setScore(s=>s+1);setFeedback(i===questions[q%4].c?"Correct!":"Not quite.");setQ(v=>v+1);}}>{a}</button>)}{feedback&&<p>{feedback}</p>}{q>=4&&<strong>Your score: {score} / 4</strong>}</div><p className="inline-note">Playable starter quiz. Dedicated flag, capital and topic question sets are next.</p></>}
 </section></div>}</main>;
 }
