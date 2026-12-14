@@ -22,9 +22,10 @@ function marks(guess: string, answer: string) {
 }
 
 const KEY_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+const pickAnswer = () => ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
 
 export default function WordGuess() {
-  const [answer, setAnswer] = useState(() => ANSWERS[Math.floor(Math.random() * ANSWERS.length)]);
+  const [answer, setAnswer] = useState(pickAnswer);
   const [guesses, setGuesses] = useState<{ word: string; marks: string[] }[]>([]);
   const [current, setCurrent] = useState("");
   const [notice, setNotice] = useState("");
@@ -69,8 +70,8 @@ export default function WordGuess() {
   }, [guesses]);
 
   const restart = () => {
-    let next = ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
-    while (next === answer && ANSWERS.length > 1) next = ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
+    let next = pickAnswer();
+    while (next === answer && ANSWERS.length > 1) next = pickAnswer();
     setAnswer(next); setGuesses([]); setCurrent(""); setNotice("");
   };
 
