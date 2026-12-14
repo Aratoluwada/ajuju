@@ -61,3 +61,22 @@
 .memory-tech-mark.travel{background:#e3f1ef;color:#438b81}
 .memory-tech-mark.everyday{background:#f3eee5;color:#88724d}
 @media(max-width:380px){.memory-theme-picker{gap:5px}.memory-theme-picker button{padding:7px;gap:6px}.memory-theme-icon{width:29px;height:29px;flex-basis:29px;font-size:16px}.memory-theme-copy strong{font-size:9px}.memory-theme-copy small{font-size:7px}}
+
+/* Dedicated game routes */
+.dedicated-game{min-height:100vh;padding:0 clamp(16px,5vw,72px);background:var(--paper)}
+.dedicated-header{height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid #e9e2d8}
+.dedicated-back{font-size:12px;font-weight:800;color:#7654d6;justify-self:start}
+.dedicated-wordmark{font:700 27px 'Space Grotesk';letter-spacing:-2px}.dedicated-wordmark span{color:#138b55;font-size:17px;margin-left:4px}
+.dedicated-mode{justify-self:end;font-size:9px;letter-spacing:1.2px;font-weight:800;color:#8e8792}
+.dedicated-content{width:min(100%,1040px);margin:0 auto;padding:clamp(22px,4vw,48px) 0 56px}
+.dedicated-title{text-align:center;margin-bottom:26px}.dedicated-title .kicker{margin-bottom:8px}
+.dedicated-title h1{font-size:clamp(30px,4vw,46px);letter-spacing:-2px;margin:0 0 8px}
+.dedicated-title>p:last-child{font-size:13px;color:#89828e;margin:0}
+.dedicated-board{width:min(100%,860px);margin:0 auto;background:#fffdf9;border:1px solid #ece7df;border-radius:20px;padding:clamp(16px,3vw,30px);box-shadow:0 14px 40px #3524470a}
+.dedicated-board .memory-theme-picker{max-height:300px}.dedicated-board .memory-card{min-height:74px}
+.dedicated-board .word-game,.dedicated-board .tic-game,.dedicated-board .rps-game{max-width:600px;margin:0 auto}
+.dedicated-board .tic-board{width:min(100%,420px)}.dedicated-board .tic-board button{font-size:clamp(42px,7vw,64px)}
+.coming-game{text-align:center;padding:55px 15px}.coming-game>span{font-size:38px;color:#7654d6}
+.coming-game h2{font-size:22px;margin:14px 0 8px}.coming-game p{font-size:13px;color:#89828e}
+.coming-game a{display:inline-block;margin-top:12px;background:#7654d6;color:#fff;padding:11px 16px;border-radius:9px;font-size:12px;font-weight:800}
+@media(max-width:620px){.dedicated-header{height:62px}.dedicated-wordmark{font-size:23px}.dedicated-back{font-size:10px}.dedicated-mode{font-size:8px}.dedicated-content{padding-top:28px}.dedicated-title{margin-bottom:19px}.dedicated-board{border-radius:15px;padding:14px}.dedicated-board .memory-card{min-height:0}.dedicated-board .memory-theme-picker{max-height:260px}}
