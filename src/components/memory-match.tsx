@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Tech = { id: string; name: string; mark: string; tone: string };
 type Card = { id: number; tech: Tech };
@@ -58,6 +58,7 @@ const TEAMS: { id: string; name: string; description: string; cards: Tech[] }[] 
       { id: "autocad", name: "AutoCAD", mark: "A", tone: "autocad" },
       { id: "onshape", name: "Onshape", mark: "O", tone: "onshape" },
       { id: "fritzing", name: "Fritzing", mark: "F", tone: "fritzing" },
+      { id: "cirkit", name: "Cirkit Designer", mark: "C", tone: "cirkit" },
     ],
   },
 ];
@@ -189,14 +190,12 @@ export default function MemoryMatch() {
     }
   };
 
-  const teamOptions = useMemo(() => TEAMS, []);
-
   return (
     <div className="memory-game">
       <p className="game-instruction">Pick a developer team, then match the technology cards before you run out of moves. Your timer tracks how quickly you finish.</p>
 
       <div className="memory-team-picker" aria-label="Choose a card team">
-        {teamOptions.map((option) => (
+        {TEAMS.map((option) => (
           <button
             key={option.id}
             type="button"
