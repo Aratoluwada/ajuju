@@ -21,3 +21,24 @@
 .tic-settings{display:grid;gap:10px;margin:12px 0}.tic-settings>div>span{font-size:9px;letter-spacing:1px;color:#928b96;font-weight:800}.tic-setting-buttons{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.tic-setting-buttons button{border:1px solid #ece7df;border-radius:7px;background:#fff;padding:7px 10px;font-size:10px;color:#6b6373}.tic-setting-buttons button.selected{background:#f1ecfb;border-color:#967bd5;color:#7654d6}.tic-score{display:flex;justify-content:space-between;background:#f7f4ef;padding:11px;border-radius:9px;font-size:10px;color:#827a89;margin:10px 0}.tic-score b{display:block;color:#27212d;font:700 19px 'Space Grotesk';margin-top:3px}.tic-game>.restart-button{margin:14px auto 0}
 
 .tic-custom-rounds{width:78px;min-width:0;border:1px solid #ece7df;border-radius:7px;padding:7px 8px;font-size:10px;color:#6b6373;background:#fff}
+
+
+/* Memory Match: selectable developer teams and tighter move challenges */
+.memory-team-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.memory-team-picker button{min-width:0;text-align:left;border:1px solid #ece7df;background:#fff;border-radius:9px;padding:9px 8px;color:#5e5666}
+.memory-team-picker button.selected{border-color:#8f76d4;background:#f2edfc;color:#7654d6}
+.memory-team-picker strong{display:block;font:700 10px 'Space Grotesk';line-height:1.3}
+.memory-team-picker small{display:block;font-size:8px;line-height:1.35;color:#928b96;margin-top:4px}
+.memory-moves-left{text-align:right;font-size:9px;color:#8e8792;margin:-4px 0 9px}
+.memory-tech-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:5px;min-width:0}
+.memory-card:disabled{cursor:default;opacity:1}
+.memory-tech-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#f1edf8;color:#7654d6;font:800 16px 'Space Grotesk'}
+.memory-tech-name{font-size:9px;line-height:1.15;text-align:center;color:#4c4554;font-weight:700;overflow-wrap:anywhere}
+.memory-tech-mark.html{background:#fff0e9;color:#e66a35}.memory-tech-mark.css{background:#eaf0ff;color:#3974d9}.memory-tech-mark.js{background:#fff5ce;color:#8c6b00}.memory-tech-mark.react{background:#e4f8fc;color:#1598b5}.memory-tech-mark.bootstrap{background:#f0e8ff;color:#7950b8}.memory-tech-mark.vite{background:#fff0df;color:#d77b27}.memory-tech-mark.git{background:#ffede7;color:#df583f}.memory-tech-mark.github{background:#eceaf0;color:#282432}.memory-tech-mark.firebase{background:#fff3dc;color:#d88b16}.memory-tech-mark.cpp{background:#e8efff;color:#4669b4}.memory-tech-mark.arduino{background:#e4f6f3;color:#168c80}.memory-tech-mark.esp32{background:#e9edf4;color:#46566d}.memory-tech-mark.mqtt{background:#e5f4eb;color:#32865b}.memory-tech-mark.autocad{background:#ffeded;color:#d54d4d}.memory-tech-mark.onshape{background:#e9efff;color:#4267bd}.memory-tech-mark.fritzing{background:#fff3df;color:#b67b28}.memory-tech-mark.cirkit{background:#e8f3f8;color:#3983a1}
+.memory-outcome{display:grid;gap:6px;margin-top:13px;padding:13px;border-radius:10px;font-size:11px}
+.memory-outcome strong{font:700 14px 'Space Grotesk'}
+.memory-outcome small{font-size:10px}
+.memory-outcome button{justify-self:start;border:0;border-radius:7px;padding:8px 11px;background:#7654d6;color:white;font-weight:700;font-size:10px;margin-top:3px}
+.memory-loss{background:#fbebe8;color:#a54d3f}
+.memory-loss button{background:#a95548}
+@media(max-width:420px){.memory-team-picker{grid-template-columns:1fr}.memory-team-picker button{padding:8px 10px}.memory-team-picker small{font-size:9px}.memory-tech-mark{width:31px;height:31px}.memory-tech-name{font-size:8px}.memory-card{font-size:20px}}
