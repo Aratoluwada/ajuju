@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 const SYMBOLS = ["🍉","🌶️","🥁","🦁","🌍","⚽","🪘","🛖","🦋","🍍","🎧","🚀"];
 const LEVELS = [{pairs:6,label:"Easy"},{pairs:8,label:"Medium"},{pairs:12,label:"Hard"}];
@@ -9,7 +9,7 @@ type Card = { id:number; symbol:string };
 
 export default function MemoryMatch() {
   const [pairs,setPairs] = useState(8);
-  const [cards,setCards] = useState<Card[]>([]);
+  const [cards,setCards] = useState<Card[]>(() => shuffle(SYMBOLS.slice(0,8).flatMap((symbol,id) => [{id:id*2,symbol},{id:id*2+1,symbol}])));
   const [opened,setOpened] = useState<number[]>([]);
   const [matched,setMatched] = useState<number[]>([]);
   const [moves,setMoves] = useState(0);
@@ -43,7 +43,6 @@ export default function MemoryMatch() {
     setCards(shuffle(chosen.flatMap((symbol,id) => [{id:id*2,symbol},{id:id*2+1,symbol}])));
     setOpened([]); setMatched([]); setMoves(0); setSeconds(0); setStarted(false);
   };
-  useEffect(() => { reset(8); },[]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const flip = (id:number) => {
     if (opened.length === 2 || opened.includes(id) || matched.includes(id) || complete) return;
