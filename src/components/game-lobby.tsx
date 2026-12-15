@@ -35,7 +35,7 @@ export default function GameLobby({ gameId, gameName }: Props) {
   };
 
   return (
-    <main className="lobby-page">
+    <main className="lobby-page" data-game={gameId}>
       <header className="lobby-header">
         <button className="lobby-back" onClick={() => router.push("/")}>← All games</button>
         <span className="lobby-brand">ajuju<span>✳</span></span>
@@ -67,7 +67,7 @@ export default function GameLobby({ gameId, gameName }: Props) {
           <div className="lobby-room">
             <div className="lobby-room-top"><div><p className="lobby-card-label">YOUR ROOM CODE</p><div className="lobby-code">{roomCode}</div></div><button className="lobby-copy" onClick={copyCode}>{copied ? "✓ Copied" : "Copy code"}</button></div>
             <div className="lobby-invite-note"><span>✉</span><p>Send this code to your friends so they can join your game.</p></div>
-            <div className="lobby-players-head"><div><p className="lobby-card-label">PLAYERS IN ROOM</p><h2>Who's playing?</h2></div><span>1 / 8 PLAYERS</span></div>
+            <div className="lobby-players-head"><div><p className="lobby-card-label">PLAYERS IN ROOM</p><h2>Who's playing?</h2></div><span>1 / {gameId === "tic" ? 2 : 8} PLAYERS</span></div>
             <div className="lobby-player-list">
               {players.map((player, index) => <div className={"lobby-player" + (player.empty ? " empty" : "")} key={index}><div className="lobby-avatar">{player.initials}</div><div className="lobby-player-name"><strong>{player.name}</strong><small>{player.host ? "ROOM HOST" : player.empty ? "SHARE THE CODE TO INVITE" : "PLAYER"}</small></div>{player.host && <span className="lobby-host-tag">HOST</span>}{!player.empty && <span className={"lobby-ready" + (player.ready ? " is-ready" : "")}>{player.ready ? "READY" : "NOT READY"}</span>}</div>)}
             </div>
