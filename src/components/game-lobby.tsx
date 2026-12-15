@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Props = { gameId: string; gameName: string };
+type LobbyPlayer = { name: string; initials: string; host: boolean; ready: boolean; empty?: boolean };
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function makeRoomCode() { return Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join(""); }
 
@@ -17,10 +18,11 @@ export default function GameLobby({ gameId, gameName }: Props) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
 
-  const players = useMemo(() => [
+  const players: LobbyPlayer[] = [
     { name: "You", initials: "Y", host: isHost, ready },
     { name: "Waiting for player", initials: "＋", host: false, ready: false, empty: true },
-  ], [isHost, ready]);
+  ];
+  const maxPlayers = gameId === "tic" ? 2 : 8;
 
   const createRoom = () => { setRoomCode(makeRoomCode()); setIsHost(true); setReady(false); setError(""); setScreen("waiting"); };
   const joinRoom = () => {
