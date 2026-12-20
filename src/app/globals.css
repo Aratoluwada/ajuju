@@ -261,3 +261,5 @@
 .account-actions button{border:1px solid #e6dfd7;border-radius:7px;background:#fff;padding:7px 9px;font-size:9px;font-weight:800;color:#786b84}
 .account-actions button:disabled{opacity:.6}
 @media(max-width:620px){.header-end{gap:7px}.account-actions{gap:5px}.account-actions>span{display:none}.account-actions button{padding:7px;font-size:8px}.naija-chip{display:none}}
+
+.auth-inline-link{display:flex;justify-content:flex-end;margin-top:-5px;margin-bottom:4px}.auth-inline-link a{font-size:11px;font-weight:700;color:#7654d6}.auth-secondary{width:100%;margin-top:10px;padding:11px 14px;border:1px solid #ded6ef;border-radius:9px;background:#f8f5ff;color:#7654d6;font-size:11px;font-weight:800}.auth-secondary:disabled{opacity:.55;cursor:not-allowed}
