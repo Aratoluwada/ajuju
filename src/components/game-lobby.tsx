@@ -22,7 +22,6 @@ export default function GameLobby({ gameId, gameName }: Props) {
     { name: "You", initials: "Y", host: isHost, ready },
     { name: "Waiting for player", initials: "＋", host: false, ready: false, empty: true },
   ];
-  const maxPlayers = gameId === "tic" ? 2 : 8;
 
   const createRoom = () => { setRoomCode(makeRoomCode()); setIsHost(true); setReady(false); setError(""); setScreen("waiting"); };
   const joinRoom = () => {
@@ -53,7 +52,7 @@ export default function GameLobby({ gameId, gameName }: Props) {
           <div className="lobby-choice-grid">
             <article className="lobby-choice-card create">
               <span className="lobby-choice-icon">✳</span><p className="lobby-card-label">HOST A GAME</p><h2>Create a room</h2>
-              <p>Start a room and invite friends with a code. You'll be the host.</p>
+              <p>Start a room and invite friends with a code. You&apos;ll be the host.</p>
               <button className="lobby-primary" onClick={createRoom}>Create room <span>→</span></button>
             </article>
             <article className="lobby-choice-card join">
@@ -69,7 +68,7 @@ export default function GameLobby({ gameId, gameName }: Props) {
           <div className="lobby-room">
             <div className="lobby-room-top"><div><p className="lobby-card-label">YOUR ROOM CODE</p><div className="lobby-code">{roomCode}</div></div><button className="lobby-copy" onClick={copyCode}>{copied ? "✓ Copied" : "Copy code"}</button></div>
             <div className="lobby-invite-note"><span>✉</span><p>Send this code to your friends so they can join your game.</p></div>
-            <div className="lobby-players-head"><div><p className="lobby-card-label">PLAYERS IN ROOM</p><h2>Who's playing?</h2></div><span>1 / {gameId === "tic" ? 2 : 8} PLAYERS</span></div>
+            <div className="lobby-players-head"><div><p className="lobby-card-label">PLAYERS IN ROOM</p><h2>Who&apos;s playing?</h2></div><span>1 / {gameId === "tic" ? 2 : 8} PLAYERS</span></div>
             <div className="lobby-player-list">
               {players.map((player, index) => <div className={"lobby-player" + (player.empty ? " empty" : "")} key={index}><div className="lobby-avatar">{player.initials}</div><div className="lobby-player-name"><strong>{player.name}</strong><small>{player.host ? "ROOM HOST" : player.empty ? "SHARE THE CODE TO INVITE" : "PLAYER"}</small></div>{player.host && <span className="lobby-host-tag">HOST</span>}{!player.empty && <span className={"lobby-ready" + (player.ready ? " is-ready" : "")}>{player.ready ? "READY" : "NOT READY"}</span>}</div>)}
             </div>
@@ -79,7 +78,7 @@ export default function GameLobby({ gameId, gameName }: Props) {
             {error && <p className="lobby-demo-note">{error}</p>}
           </div>
         )}
-        <div className="lobby-demo-banner"><span>ⓘ</span><p><strong>Prototype preview.</strong> Room screens and controls are interactive, but rooms aren't live or shared between devices until the backend is connected.</p></div>
+        <div className="lobby-demo-banner"><span>ⓘ</span><p><strong>Prototype preview.</strong> Room screens and controls are interactive, but rooms aren&apos;t live or shared between devices until the backend is connected.</p></div>
       </section>
     </main>
   );
