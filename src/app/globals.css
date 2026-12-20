@@ -263,3 +263,8 @@
 @media(max-width:620px){.header-end{gap:7px}.account-actions{gap:5px}.account-actions>span{display:none}.account-actions button{padding:7px;font-size:8px}.naija-chip{display:none}}
 
 .auth-inline-link{display:flex;justify-content:flex-end;margin-top:-5px;margin-bottom:4px}.auth-inline-link a{font-size:11px;font-weight:700;color:#7654d6}.auth-secondary{width:100%;margin-top:10px;padding:11px 14px;border:1px solid #ded6ef;border-radius:9px;background:#f8f5ff;color:#7654d6;font-size:11px;font-weight:800}.auth-secondary:disabled{opacity:.55;cursor:not-allowed}
+
+/* Authentic Simple Icons brand marks in the Developer World memory theme */
+.memory-brand-icon{display:block;width:25px;height:25px;object-fit:contain}
+.memory-tech-card .memory-tech-mark.developer{width:42px;height:42px;border-radius:11px;background:#f2eff8;display:grid;place-items:center}
+@media(max-width:420px){.memory-tech-card .memory-tech-mark.developer{width:34px;height:34px}.memory-brand-icon{width:21px;height:21px}}
