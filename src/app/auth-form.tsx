@@ -70,7 +70,9 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
         router.refresh();
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+      const authMessage = cause instanceof Error ? cause.message : "Something went wrong. Please try again.";
+      if (!isSignup && /email not confirmed/i.test(authMessage)) setNeedsConfirmation(true);
+      setError(authMessage);
     } finally {
       setBusy(false);
     }
