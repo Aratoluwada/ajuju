@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -17,6 +17,17 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState("");
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const isSignup = mode === "signup";
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "confirmation") {
+      setError("That confirmation link could not be verified. Request a fresh email and try again.");
+      setNeedsConfirmation(true);
+    }
+    if (params.get("reset") === "success") {
+      setMessage("Your password has been updated. Log in with your new password.");
+    }
+  }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
