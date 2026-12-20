@@ -22,8 +22,7 @@ const questions:Question[] = [
 ];
 const categories:Category[]=["All","Clubs","Players","International","History"];
 export default function FootballTrivia(){
-const [category,setCategory]=useState<Category>("All"),[started,setStarted]=useState(false),[index,setIndex]=useState(0),[selected,setSelected]=useState<number|null>(null),[answers,setAnswers]=useState<number[]>([]),[finished,setFinished]=useState(false);
-const round=useMemo(()=>{const pool=questions.filter(q=>category==="All"||q.category===category);return [...pool].sort(()=>Math.random()-.5).slice(0,Math.min(10,pool.length));},[category,started]);
+const [category,setCategory]=useState<Category>("All"),[started,setStarted]=useState(false),[round,setRound]=useState<Question[]>([]),[index,setIndex]=useState(0),[selected,setSelected]=useState<number|null>(null),[answers,setAnswers]=useState<number[]>([]),[finished,setFinished]=useState(false);
 const current=round[index];const score=answers.reduce((sum,a,i)=>sum+(a===round[i]?.answer?1:0),0);
 const begin=()=>{const pool=questions.filter(q=>category==="All"||q.category===category);const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}setRound(shuffled.slice(0,Math.min(10,shuffled.length)));setIndex(0);setSelected(null);setAnswers([]);setFinished(false);setStarted(true);};
 const next=()=>{if(selected===null||!current)return;setAnswers(old=>[...old,selected]);if(index+1>=round.length)setFinished(true);else{setIndex(i=>i+1);setSelected(null);}};
