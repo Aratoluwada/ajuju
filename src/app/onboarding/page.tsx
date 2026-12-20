@@ -107,7 +107,7 @@ export default function OnboardingPage() {
             <option value="ZA">South Africa</option>
             <option value="GB">United Kingdom</option>
             <option value="US">United States</option>
-            <option value="OTHER">Other</option>
+            <option value="ZZ">Other</option>
           </select>
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button className="auth-submit" type="submit" disabled={saving}>{saving ? "Saving profile…" : "Continue to Ajuju"}<span>→</span></button>
