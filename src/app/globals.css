@@ -254,3 +254,10 @@
 .auth-hint{font-size:9px;color:#99919d;line-height:1.5;margin:0 0 5px}
 .onboarding-card{margin-top:clamp(35px,7vh,75px)}
 @media(max-width:520px){.auth-page{padding:20px 16px 40px}.auth-brand{font-size:26px}.auth-card{margin-top:48px;border-radius:16px}.onboarding-card{margin-top:32px}}
+
+.header-end{display:flex;align-items:center;gap:13px}
+.account-actions{display:flex;align-items:center;gap:9px;min-width:0}
+.account-actions>span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:800;color:#62566a}
+.account-actions button{border:1px solid #e6dfd7;border-radius:7px;background:#fff;padding:7px 9px;font-size:9px;font-weight:800;color:#786b84}
+.account-actions button:disabled{opacity:.6}
+@media(max-width:620px){.header-end{gap:7px}.account-actions{gap:5px}.account-actions>span{display:none}.account-actions button{padding:7px;font-size:8px}.naija-chip{display:none}}
