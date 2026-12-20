@@ -2,10 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type MatchItem = { id: string; name: string; mark: string; tone: string };
+type MatchItem = { id: string; name: string; mark: string; tone: string; iconSlug?: string };
 type Card = { id: number; item: MatchItem };
 type Best = { moves: number; seconds: number };
 type Theme = { id: string; name: string; description: string; icon: string; cards: MatchItem[] };
+
+const DEVELOPER_ICON_SLUGS: Record<string, string> = {
+  html: "html5", css: "css", javascript: "javascript", typescript: "typescript",
+  react: "react", nextjs: "nextdotjs", vite: "vite", node: "nodedotjs",
+  python: "python", cpp: "cplusplus", git: "git", github: "github",
+  firebase: "firebase", figma: "figma", arduino: "arduino", esp32: "espressif",
+  autocad: "autodesk", docker: "docker", mongodb: "mongodb", tailwind: "tailwindcss",
+};
 
 const THEMES: Theme[] = [
   {
@@ -16,7 +24,7 @@ const THEMES: Theme[] = [
       ["python","Python","Py"],["cpp","C++","C++"],["git","Git","◆"],["github","GitHub","◉"],
       ["firebase","Firebase","ϟ"],["figma","Figma","F"],["arduino","Arduino","⌁"],["esp32","ESP32","32"],
       ["autocad","AutoCAD","A"],["docker","Docker","▣"],["mongodb","MongoDB","M"],["tailwind","Tailwind","≈"],
-    ].map(([id,name,mark]) => ({id,name,mark,tone:"developer"})),
+    ].map(([id,name,mark]) => ({id,name,mark,tone:"developer",iconSlug:DEVELOPER_ICON_SLUGS[id]})),
   },
   {
     id: "food", name: "Food & Snacks", description: "A little bit of everything delicious.", icon: "🍉",
@@ -239,7 +247,7 @@ export default function MemoryMatch() {
                 className={`memory-card memory-tech-card ${shown ? "revealed" : ""} ${isMatched ? "matched" : ""}`}
                 onClick={() => flip(card.id)}>
                 {shown ? <>
-                  <span className={`memory-tech-mark ${card.item.tone}`}>{card.item.mark}</span>
+                  {card.item.iconSlug ? <span className="memory-tech-mark developer"><img className="memory-brand-icon" src={`https://cdn.simpleicons.org/${card.item.iconSlug}`} alt={`${card.item.name} logo`} /></span> : <span className={`memory-tech-mark ${card.item.tone}`}>{card.item.mark}</span>}
                   <span className="memory-tech-name">{card.item.name}</span>
                 </> : <span className="memory-card-back">✳</span>}
               </button>
