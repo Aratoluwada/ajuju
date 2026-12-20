@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import HomeDashboard from "./home-dashboard";
 import { createClient } from "@/lib/supabase/server";
 
@@ -7,6 +8,10 @@ export default async function HomePage() {
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
   );
+
+  // Temporary guest access for development and testing.
+  const cookieStore = await cookies();
+  if (cookieStore.get("ajuju_guest_access")?.value === "enabled") return <HomeDashboard />;
 
   // Keep the design preview usable before credentials are configured.
   if (!isSupabaseConfigured) return <HomeDashboard />;
