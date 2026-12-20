@@ -12,8 +12,10 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const isSignup = mode === "signup";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -21,12 +23,13 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
     setBusy(true);
     setMessage("");
     setError("");
+    setNeedsConfirmation(false);
 
     try {
       const supabase = createClient();
       if (isSignup) {
         const { data, error: authError } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: email.trim().toLowerCase(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
@@ -34,17 +37,24 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
         });
         if (authError) throw authError;
         if (!data.session) {
-          setMessage("Account created. Check your email for the confirmation link, then come back to log in.");
+          setNeedsConfirmation(true);
+          setMessage("Your account request is ready. Check your inbox for the confirmation email before logging in.");
         } else {
           router.replace("/onboarding");
           router.refresh();
         }
       } else {
-        const { error: authError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
+        const { data, error: authError } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
           password,
         });
         if (authError) throw authError;
+        if (!data.user.email_confirmed_at) {
+          await supabase.auth.signOut();
+          setNeedsConfirmation(true);
+          setError("Please confirm your email address before logging in.");
+          return;
+        }
         router.replace("/");
         router.refresh();
       }
@@ -52,6 +62,25 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
       setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    setResending(true);
+    setError("");
+    setMessage("");
+    try {
+      const { error: resendError } = await createClient().auth.resend({
+        type: "signup",
+        email: email.trim().toLowerCase(),
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+      });
+      if (resendError) throw resendError;
+      setMessage("If this address has an account awaiting confirmation, a fresh confirmation email is on its way.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not resend the confirmation email.");
+    } finally {
+      setResending(false);
     }
   }
 
@@ -67,10 +96,12 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
           <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required />
           <label htmlFor="password">Password</label>
           <input id="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" required />
+          {!isSignup && <div className="auth-inline-link"><Link href="/forgot-password">Forgot password?</Link></div>}
           {error && <p className="auth-error" role="alert">{error}</p>}
           {message && <p className="auth-success" role="status">{message}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : isSignup ? "Create account" : "Log in"}<span>→</span></button>
         </form>
+        {needsConfirmation && <button className="auth-secondary" type="button" onClick={resendConfirmation} disabled={resending || !email.trim()}>{resending ? "Sending…" : "Resend confirmation email"}</button>}
         <p className="auth-switch">{isSignup ? "Already have an account?" : "New to Ajuju?"} <Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create an account"}</Link></p>
         <p className="auth-legal">By continuing, you agree to use Ajuju respectfully and keep your account details secure.</p>
       </section>
