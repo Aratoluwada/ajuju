@@ -284,3 +284,6 @@
   .memory-tech-card .memory-tech-mark,.memory-tech-card .memory-tech-mark.developer{max-width:48px;max-height:48px;font-size:34px}
   .memory-tech-card .memory-tech-name{font-size:6px}
 }
+
+.account-create-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ded6ef;border-radius:8px;background:#f8f5ff;color:#7654d6;padding:8px 11px;font-size:10px;font-weight:800}
+.account-create-link:hover{background:#eee8fb}
