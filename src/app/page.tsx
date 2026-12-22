@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import HomeDashboard from "./home-dashboard";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
   const isSupabaseConfigured = Boolean(
@@ -10,24 +12,25 @@ export default async function HomePage() {
   // Keep the design preview usable before credentials are configured.
   if (!isSupabaseConfigured) return <HomeDashboard />;
 
-  // The proxy validates signed-in users and the temporary guest cookie.
-  // This page keeps the same checks as a safe fallback for direct rendering.
-  const { cookies } = await import("next/headers");
+  // Temporary guest access remains available, but authenticated users must
+  // complete their player profile before entering the game dashboard.
   const cookieStore = await cookies();
-  if (cookieStore.get("ajuju_guest_access")?.value === "enabled") return <HomeDashboard />;
-
-  const { createClient } = await import("@/lib/supabase/server");
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
+
+  if (user) {
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("username")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError || !profile?.username) redirect("/onboarding");
+    return <HomeDashboard />;
+  }
+
+  if (cookieStore.get("ajuju_guest_access")?.value === "enabled") return <HomeDashboard />;
   if (error || !user) redirect("/login");
-
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("username")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profileError || !profile?.username) redirect("/onboarding");
 
   return <HomeDashboard />;
 }
