@@ -8,6 +8,25 @@ export type RoomMember = {
   isHost: boolean;
   isReady: boolean;
   isAway: boolean;
+  /** Matches won in this room. */
+  wins: number;
+};
+
+export type TicTacToeMatch = {
+  id: string;
+  status: "active" | "finished";
+  /** When the current turn runs out. Null once the match has ended. */
+  deadlineAt: string | null;
+  state: {
+    x: string;
+    o: string;
+    turn: string;
+    board: ("X" | "O" | null)[];
+    last: number | null;
+    line: number[] | null;
+    winner: string | null;
+    reason: "win" | "draw" | "timeout" | "left" | null;
+  };
 };
 
 export type Room = {
@@ -19,6 +38,9 @@ export type Room = {
   /** Goes up on every change, so an older reply can be ignored. */
   version: number;
   me: string;
+  serverNow: string;
+  /** The match being played, or the last one that ended. */
+  match: TicTacToeMatch | null;
   members: RoomMember[];
 };
 
@@ -40,6 +62,7 @@ export const createRoom = (game: string) => call<Room>("create_room", { p_game: 
 export const getRoom = (code: string) => call<Room | null>("get_room", { p_code: code });
 export const setReady = (code: string, ready: boolean) => call<Room>("set_ready", { p_code: code, p_ready: ready });
 export const startRoom = (code: string) => call<Room>("start_room", { p_code: code });
+export const playMove = (code: string, match: string, move: { cell: number }) => call<Room>("play_move", { p_code: code, p_match: match, p_move: move });
 export const leaveRoom = (code: string) => call<null>("leave_room", { p_code: code });
 
 export async function joinRoom(code: string): Promise<Room> {

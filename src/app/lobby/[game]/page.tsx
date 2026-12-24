@@ -8,7 +8,6 @@ import { getPlayerState } from "@/lib/supabase/guard";
 
 export const metadata: Metadata = { title: "Play with friends" };
 
-// Not linked from the menu until Stage 4 makes the matches playable.
 export default async function LobbyPage({ params }: { params: Promise<{ game: string }> }) {
   const game = getGame((await params).game);
   if (!game?.roomKey) notFound();

@@ -42,4 +42,9 @@ Mode choices do not change release phases unless the product owner explicitly ch
 - Rooms need an account. Guests see why and can sign up; the invited room is remembered for an hour in the same browser.
 - An invite link is `/room/CODE`. Opening it never joins by itself: the player taps Join.
 - Realtime only signals that a room changed. If it isn't available, the room refreshes every 4 seconds instead.
-- The lobby stays out of the menu until Stage 4 makes online matches playable. Until then, open `/lobby/tic` directly to test.
+
+## Online matches (December 2026)
+
+- Tic-Tac-Toe is the first online game. The menu offers "Play with friends" only for games with server rules.
+- Turns last 30 seconds. Running out of time, disconnecting or leaving loses the match.
+- X starts with the host, then swaps every match.

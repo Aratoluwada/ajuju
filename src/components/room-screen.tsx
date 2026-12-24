@@ -4,13 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getGameByRoomKey } from "@/lib/content/games";
-import { forgetRoom, getRoom, joinRoom, leaveRoom, setReady, startRoom, type Room } from "@/lib/rooms";
+import OnlineTicTacToe from "@/components/online-tic-tac-toe";
+import { forgetRoom, getRoom, joinRoom, leaveRoom, playMove, setReady, startRoom, type Room } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/client";
 
 // Each refresh also tells the room we're still here, so keep both under the
 // 45 seconds after which a player shows as away.
 const REFRESH_LIVE_MS = 20_000;
 const REFRESH_FALLBACK_MS = 4_000;
+const REFRESH_FALLBACK_PLAYING_MS = 2_000;
+// The server waits 2 extra seconds before a turn runs out.
+const AFTER_DEADLINE_MS = 2_500;
 
 const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
 
@@ -29,13 +33,19 @@ export default function RoomScreen({ code }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [shared, setShared] = useState("");
+  const [clockOffset, setClockOffset] = useState(0);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const leaving = useRef(false);
 
   const accept = useCallback((next: Room | null) => {
     if (leaving.current) return;
     // Replies can arrive out of order. Keep the newest.
     setRoom((current) => (next && current && next.version < current.version ? current : next));
-    if (next) setWasMember(true);
+    if (next) {
+      setWasMember(true);
+      setClockOffset(Date.now() - new Date(next.serverNow).getTime());
+      if (next.status !== "active") setConfirmLeave(false);
+    }
     setLoaded(true);
     setOffline(false);
   }, []);
@@ -60,11 +70,21 @@ export default function RoomScreen({ code }: { code: string }) {
 
   const inRoom = room !== null;
   const open = room?.status === "lobby" || room?.status === "active";
+  const playing = room?.status === "active";
   useEffect(() => {
     if (!inRoom || !open) return;
-    const timer = window.setInterval(refresh, live ? REFRESH_LIVE_MS : REFRESH_FALLBACK_MS);
+    const timer = window.setInterval(refresh, live ? REFRESH_LIVE_MS : playing ? REFRESH_FALLBACK_PLAYING_MS : REFRESH_FALLBACK_MS);
     return () => window.clearInterval(timer);
-  }, [inRoom, open, live, refresh]);
+  }, [inRoom, open, playing, live, refresh]);
+
+  // Asks the server to settle the match when a turn runs out.
+  const deadlineAt = playing ? room?.match?.deadlineAt : null;
+  useEffect(() => {
+    if (!deadlineAt) return;
+    const wait = new Date(deadlineAt).getTime() - (Date.now() - clockOffset) + AFTER_DEADLINE_MS;
+    const timer = window.setTimeout(refresh, Math.max(wait, 1_000));
+    return () => window.clearTimeout(timer);
+  }, [deadlineAt, clockOffset, refresh]);
 
   // Realtime only says "something changed". The room itself comes from getRoom.
   const roomId = room?.id;
@@ -173,6 +193,9 @@ export default function RoomScreen({ code }: { code: string }) {
 
   const me = room.members.find((member) => member.userId === room.me);
   const others = room.members.filter((member) => member.userId !== room.me);
+  // A finished match stays on screen until someone who wasn't in it joins.
+  const inMatch = (id: string) => room.match?.state.x === id || room.match?.state.o === id;
+  const match = room.members.every((member) => inMatch(member.userId)) ? room.match : null;
   const waitingFor = others.filter((member) => !member.isReady || member.isAway);
   const host = room.members.find((member) => member.isHost);
   const canStart = Boolean(me?.isHost) && others.length > 0 && waitingFor.length === 0;
@@ -186,16 +209,21 @@ export default function RoomScreen({ code }: { code: string }) {
   return <>
     <div className="lobby-heading compact">
       <p className="kicker">{game?.name.toUpperCase()}</p>
-      <h1>{room.status === "active" ? "Everyone's in." : "Your room."}</h1>
+      {!playing && <h1>{match ? "Play again?" : "Your room."}</h1>}
     </div>
     <div className="lobby-room">
       {offline && <p className="lobby-demo-note" role="status">You&apos;re offline. We&apos;ll catch up when you&apos;re back.</p>}
-      {room.status === "active" ? (
-        <div className="lobby-started" role="status">
-          <h2>Online {game?.name} is coming next.</h2>
-          <p>Your room works, but playing the match together isn&apos;t ready yet.</p>
-        </div>
-      ) : (
+      {match && (
+        <OnlineTicTacToe
+          key={match.id}
+          match={match}
+          me={room.me}
+          members={room.members}
+          clockOffset={clockOffset}
+          onMove={(cell) => act(() => playMove(code, match.id, { cell }))}
+        />
+      )}
+      {!playing && !(match && others.length > 0) && (
         <div className="lobby-room-top">
           <div><p className="lobby-card-label">ROOM CODE</p><div className="lobby-code">{room.code}</div></div>
           <div className="lobby-share">
@@ -205,7 +233,7 @@ export default function RoomScreen({ code }: { code: string }) {
           </div>
         </div>
       )}
-      <div className="lobby-players-head"><h2>Who&apos;s playing?</h2><span>{room.members.length} / {room.maxPlayers} PLAYERS</span></div>
+      {!playing && <>{!(match && others.length > 0) && <><div className="lobby-players-head"><h2>Who&apos;s playing?</h2><span>{room.members.length} / {room.maxPlayers} PLAYERS</span></div>
       <ul className="lobby-player-list">
         {room.members.map((member) => (
           <li className="lobby-player" key={member.userId}>
@@ -219,15 +247,20 @@ export default function RoomScreen({ code }: { code: string }) {
             </span>
           </li>
         ))}
-      </ul>
-      {room.status === "lobby" && <>
+      </ul></>}
         <p className="lobby-waiting-hint" role="status">{hint}</p>
         {me?.isHost
-          ? <button type="button" className="lobby-start" disabled={!canStart || busy} onClick={() => act(() => startRoom(code))}>Start game <span>→</span></button>
-          : <button type="button" className={`lobby-start ${me?.isReady ? "is-ready" : ""}`} disabled={busy} onClick={() => act(() => setReady(code, !me?.isReady))}>{me?.isReady ? "I'm not ready" : "I'm ready"}</button>}
+          ? <button type="button" className="lobby-start" disabled={!canStart || busy} onClick={() => act(() => startRoom(code))}>{match ? "Play again" : "Start game"} <span>→</span></button>
+          : <button type="button" className={`lobby-start ${me?.isReady ? "is-ready" : ""}`} disabled={busy} onClick={() => act(() => setReady(code, !me?.isReady))}>{me?.isReady ? "I'm not ready" : match ? "Play again" : "I'm ready"}</button>}
       </>}
       {error && <p className="lobby-error" role="alert">{error}</p>}
-      <button type="button" className="lobby-leave" disabled={busy} onClick={leave}>Leave room</button>
+      {playing && confirmLeave
+        ? <div className="online-leave" role="alertdialog" aria-label="Leave the match?">
+          <p>If you leave now, your friend wins.</p>
+          <button type="button" className="lobby-secondary" onClick={() => setConfirmLeave(false)}>Keep playing</button>
+          <button type="button" className="lobby-leave" disabled={busy} onClick={leave}>Leave anyway</button>
+        </div>
+        : <button type="button" className="lobby-leave" disabled={busy && !playing} onClick={playing ? () => setConfirmLeave(true) : leave}>{playing ? "Leave match" : "Leave room"}</button>}
     </div>
   </>;
 }
