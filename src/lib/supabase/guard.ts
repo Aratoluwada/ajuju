@@ -53,3 +53,20 @@ export async function requirePlayerOrGuest() {
 
   redirect("/login");
 }
+
+/** For pages that need an account, such as rooms, but want to explain why. */
+export async function getPlayerState(): Promise<"ready" | "needs-profile" | "signed-out"> {
+  if (!isSupabaseConfigured()) return "signed-out";
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return "signed-out";
+
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("username")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (error) throw new Error("We couldn't load your player profile. Please refresh and try again.");
+  return profile?.username ? "ready" : "needs-profile";
+}

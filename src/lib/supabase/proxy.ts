@@ -39,10 +39,9 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const isProtectedGameRoute =
-    pathname === "/play" ||
-    pathname.startsWith("/play/") ||
-    pathname === "/lobby" ||
-    pathname.startsWith("/lobby/");
+    pathname === "/play" || pathname.startsWith("/play/");
+  // Lobby and room pages decide for themselves, so they can explain why an
+  // account is needed and remember the invited room.
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
 
   const userId =
