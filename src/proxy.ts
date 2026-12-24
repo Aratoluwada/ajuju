@@ -1,9 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { updateSession } from "@/lib/supabase/proxy";
+import type { NextRequest } from "next/server";
 
-// Temporary frontend-preview mode: keep server-side Supabase requests out
-// of the page-loading path while the deployment issue is investigated.
-export function proxy(_request: NextRequest) {
-  return NextResponse.next();
+export async function proxy(request: NextRequest) {
+  return updateSession(request);
 }
 
 export const config = {
