@@ -350,3 +350,39 @@
 .knowledge-final-score small{font-size:22px;color:#a69bb1}
 .knowledge-result-actions{display:grid;gap:9px;margin-top:22px}
 @media(max-width:480px){.knowledge-options{grid-template-columns:1fr}.knowledge-options button{min-height:52px}.knowledge-rules{gap:5px}.knowledge-rules span{font-size:9px;padding:7px 8px}}
+
+
+/* Stage 2: flag images and text sizes that young players can read */
+.knowledge-flag{display:block;width:auto;height:clamp(104px,24vw,136px);aspect-ratio:4/3;margin:16px auto;border-radius:8px;border:1px solid #e4dcea;background:#f6f2fa}
+.knowledge-intro>p:last-child,.knowledge-results>p:not(.kicker):not(.knowledge-final-score),.football-intro>p:last-child,.football-finished>p:not(.kicker):not(.football-final-score){font-size:15px}
+.knowledge-options button,.football-options button{font-size:15px}
+.knowledge-options button>span,.football-options button>span{font-size:12px}
+.knowledge-explanation strong,.football-explanation strong{font-size:15px}
+.knowledge-explanation p,.football-explanation p{font-size:14px;color:#5f5669}
+.knowledge-categories button,.football-categories button{font-size:13px}
+.knowledge-rules span,.football-round-note{font-size:12px}
+.knowledge-primary,.knowledge-secondary,.football-start,.football-secondary{font-size:15px}
+.knowledge-progress,.football-progress,.knowledge-timer span,.knowledge-label,.knowledge-category,.football-label,.football-question-category{font-size:11px}
+.dedicated-board .game-instruction,.memory-only-screen .game-instruction,.mode-sheet .sheet-description{font-size:14px;color:#6f6775}
+.word-status,.tic-status{font-size:15px}
+.mode-options strong{font-size:16px}
+.mode-options small{font-size:13px}
+.tic-setting-buttons button,.tic-custom-rounds,.rps-rounds button,.rps-rounds input{font-size:13px;min-height:38px}
+.tic-score,.rps-score,.rps-result span{font-size:12px}
+.rps-result strong{font-size:14px}
+.rps-choices button{font-size:14px}
+.memory-theme-copy strong{font-size:14px}
+.memory-theme-copy small{font-size:12px}
+.memory-levels button{font-size:14px}
+.memory-levels small{font-size:12px}
+.memory-tech-card .memory-tech-name{font-size:12px;opacity:1}
+.memory-only-screen .memory-outcome{font-size:14px;justify-items:center}
+.memory-outcome strong{font-size:18px}
+.memory-outcome small{font-size:13px}
+.memory-outcome-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.memory-outcome button{font-size:14px;padding:11px 16px}
+.memory-outcome button.secondary{background:#fff;color:#5b4b78;border:1px solid #d9cdef}
+@media(max-width:600px){.memory-tech-card .memory-tech-name{font-size:10px}}
+@media(max-width:480px){.knowledge-rules span{font-size:12px}}
+/* Square cards sized by the grid, so four columns always fit the screen */
+@media(max-width:600px){.memory-only-screen .memory-playing .memory-card{min-height:0;min-width:0}}

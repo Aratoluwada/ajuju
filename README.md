@@ -52,4 +52,12 @@ See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/de
 
 ## Current status
 
-Engineering foundation and first gameplay primitives are in place: Supabase schema/RLS, trusted room create/join RPCs, room lifecycle contracts, scoring constants, and initial Tic Tac Toe and Rock Paper Scissors rules. The first game-first web UI is implemented. Local solo gameplay is available for all six Phase 1 games: Memory Match, Tic-Tac-Toe, Rock Paper Scissors, Flag Rush, Capital Clash, and Topic Trivia. Word Guess and Football Trivia are additional solo games. Friends/multiplayer integration, authoritative scoring, and progression systems remain in progress.
+- **Solo games:** all six Phase 1 games are playable (Memory Match, Tic-Tac-Toe, Rock Paper Scissors, Flag Rush, Capital Clash, Topic Trivia), plus two extras (Word Guess, Football Trivia).
+- **Accounts:** email sign-up, onboarding and guest access are connected to Supabase.
+- **Multiplayer:** not live. The database foundation and a prototype lobby exist, but the lobby is hidden until rooms are connected.
+
+## Game content
+
+Questions live in `src/lib/content/`, separate from the game screens. To add a trivia or football question, add one row with the question, the right answer, three wrong answers and a short fact. Answers are shuffled automatically.
+
+Flag images come from [flag-icons](https://github.com/lipis/flag-icons) (MIT), brand logos from [Simple Icons](https://simpleicons.org) (CC0) and the Word Guess dictionary from [word-list](https://github.com/sindresorhus/word-list) (MIT). Brand logos remain trademarks of their owners.
