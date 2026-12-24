@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "./env";
 
 export async function updateSession(request: NextRequest) {
-  // Keep the visual preview and temporary guest path usable without credentials.
+  // Keep the visual preview usable when Supabase credentials are not configured.
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     (!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
@@ -34,26 +34,29 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Verify the user on the server and refresh their cookie session when needed.
-  const { data: { user } } = await supabase.auth.getUser();
+  // Refresh and verify the cookie-backed session on the server.
+  const {
+    data: { claims },
+  } = await supabase.auth.getClaims();
+
   const pathname = request.nextUrl.pathname;
-  const isAppRoute =
-    pathname === "/" ||
-    pathname.startsWith("/play/") ||
-    pathname.startsWith("/lobby/");
+  const isProtectedGameRoute =
+    pathname.startsWith("/play") || pathname.startsWith("/lobby");
 
-  if (!isAppRoute) return response;
+  // The home page performs its own server-side profile check.
+  if (!isProtectedGameRoute) return response;
 
+  const userId = typeof claims?.sub === "string" ? claims.sub : null;
   let redirectPath: string | undefined;
 
-  if (user) {
-    const { data: profile } = await supabase
+  if (userId) {
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("username")
-      .eq("id", user.id)
+      .eq("id", userId)
       .maybeSingle();
 
-    if (!profile?.username) redirectPath = "/onboarding";
+    if (profileError || !profile?.username) redirectPath = "/onboarding";
   } else if (request.cookies.get("ajuju_guest_access")?.value !== "enabled") {
     redirectPath = "/login";
   }
@@ -65,9 +68,13 @@ export async function updateSession(request: NextRequest) {
   redirectUrl.search = "";
   const redirectResponse = NextResponse.redirect(redirectUrl);
 
-  // Preserve any refreshed auth cookies when redirecting.
+  // Preserve refreshed auth cookies and cache headers on redirects.
   for (const cookie of response.cookies.getAll()) {
     redirectResponse.cookies.set(cookie);
+  }
+  for (const header of ["cache-control", "expires", "pragma"]) {
+    const value = response.headers.get(header);
+    if (value) redirectResponse.headers.set(header, value);
   }
 
   return redirectResponse;
