@@ -27,6 +27,9 @@ export default function ResetPasswordPage() {
     setBusy(true);
     try {
       const { error: updateError } = await createClient().auth.updateUser({ password });
+      if (updateError?.name === "AuthSessionMissingError") {
+        throw new Error("This page only works from a reset link. Please request a new one from the log in page.");
+      }
       if (updateError) throw updateError;
       setSuccess(true);
       await createClient().auth.signOut();

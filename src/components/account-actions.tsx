@@ -61,7 +61,7 @@ export default function AccountActions() {
 
   return (
     <div className="account-actions">
-      <span title={label}>{label}</span>
+      <Link className="account-profile-link" href="/profile" title="Your profile">{label}</Link>
       <button type="button" onClick={signOut} disabled={busy}>
         {busy ? "Signing out…" : "Log out"}
       </button>

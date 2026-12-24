@@ -386,3 +386,26 @@
 @media(max-width:480px){.knowledge-rules span{font-size:12px}}
 /* Square cards sized by the grid, so four columns always fit the screen */
 @media(max-width:600px){.memory-only-screen .memory-playing .memory-card{min-height:0;min-width:0}}
+
+
+/* Stage 1: profile, account deletion and readable account forms */
+.account-profile-link{display:inline-block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #ded6ef;border-radius:7px;background:#f8f5ff;color:#7654d6;padding:8px 10px;font-size:12px;font-weight:800}
+.account-actions button,.account-create-link{font-size:12px;padding:8px 10px}
+.auth-subtitle{font-size:14px}
+.auth-form label{font-size:13px}
+.auth-form input,.auth-form select{font-size:16px}
+.auth-submit,.auth-secondary{font-size:15px;text-align:center}
+.auth-hint{font-size:12px;color:#776d7d}
+.auth-error,.auth-success{font-size:13px}
+.auth-switch{font-size:13px}
+.auth-legal{font-size:12px;color:#81788a}
+.danger-link{display:block;margin:26px auto 0;border:0;background:none;color:#a64e43;font-size:13px;font-weight:700;text-decoration:underline}
+.danger-zone{margin-top:26px;padding:18px;border:1px solid #efc9c3;border-radius:12px;background:#fff7f5}
+.danger-zone strong{font:700 18px 'Space Grotesk',sans-serif}
+.danger-zone p{font-size:13px;line-height:1.6;color:#6f6775;margin:0}
+.danger-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+.danger-actions .auth-secondary{margin:0}
+.danger-button{border:0;border-radius:9px;background:#a64e43;color:#fff;font-size:15px;font-weight:800;padding:11px 14px}
+.danger-button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:620px){.account-actions button{font-size:12px;padding:8px 10px}.account-profile-link{max-width:96px}}
+@media(max-width:420px){.danger-actions{grid-template-columns:1fr}}
