@@ -111,7 +111,8 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : isSignup ? "Create account" : "Log in"}<span>→</span></button>
         </form>
         {needsConfirmation && <button className="auth-secondary" type="button" onClick={resendConfirmation} disabled={resending || !email.trim()}>{resending ? "Sending…" : "Resend confirmation email"}</button>}
-        <Link className="auth-secondary guest-access-link" href="/guest-access">Skip sign up for now →</Link>
+        {/* A plain link on purpose: next/link preloads this route, which would turn every visitor into a guest. */}
+        <a className="auth-secondary guest-access-link" href="/guest-access">Skip sign up for now →</a>
         <p className="auth-switch">{isSignup ? "Already have an account?" : "New to Ajuju?"} <Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create an account"}</Link></p>
         <p className="auth-legal">By continuing, you agree to use Ajuju respectfully and keep your account details secure.</p>
       </section>

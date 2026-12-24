@@ -10,6 +10,8 @@ type Question = {
   answer: number;
   fact: string;
   visual?: string;
+  /** Every possible answer for this kind of question, used to draw wrong options. */
+  pool?: string[];
 };
 
 type GameKind = "flags" | "capital" | "trivia";
@@ -21,11 +23,11 @@ const FLAG_QUESTIONS: Question[] = [
   ["🇫🇷","France"],["🇩🇪","Germany"],["🇮🇹","Italy"],["🇪🇸","Spain"],
   ["🇬🇧","United Kingdom"],["🇺🇸","United States"],["🇮🇳","India"],["🇦🇺","Australia"],
   ["🇸🇳","Senegal"],["🇨🇮","Côte d’Ivoire"],["🇨🇲","Cameroon"],["🇹🇷","Türkiye"],
-].map(([flag,country], index, all) => {
-  const distractors = all.filter((item) => item[1] !== country).sort((a,b) => (a[1] + country).localeCompare(b[1] + country)).slice(index % 5, index % 5 + 3);
-  const options = [country, ...distractors.map((item) => item[1])].sort((a,b) => (a + flag).localeCompare(b + flag));
-  return { category: "World flags", prompt: "Which country does this flag belong to?", visual: flag, options, answer: options.indexOf(country), fact: `${flag} is the national flag of ${country}.` };
-});
+].map(([flag,country], _index, all) => ({
+  category: "World flags", prompt: "Which country does this flag belong to?", visual: flag,
+  options: [country], answer: 0, pool: all.map((item) => item[1]),
+  fact: `${flag} is the national flag of ${country}.`,
+}));
 
 const CAPITAL_PAIRS: [string,string,string][] = [
   ["Nigeria","Abuja","🇳🇬"],["Ghana","Accra","🇬🇭"],["Kenya","Nairobi","🇰🇪"],["South Africa","Pretoria","🇿🇦"],
@@ -35,11 +37,11 @@ const CAPITAL_PAIRS: [string,string,string][] = [
   ["United Kingdom","London","🇬🇧"],["United States","Washington, D.C.","🇺🇸"],["India","New Delhi","🇮🇳"],["Australia","Canberra","🇦🇺"],
   ["Senegal","Dakar","🇸🇳"],["Côte d’Ivoire","Yamoussoukro","🇨🇮"],["Cameroon","Yaoundé","🇨🇲"],["Türkiye","Ankara","🇹🇷"],
 ];
-const CAPITAL_QUESTIONS: Question[] = CAPITAL_PAIRS.map(([country,capital,flag], index) => {
-  const options = [capital, ...CAPITAL_PAIRS.filter((item) => item[1] !== capital).slice((index * 3) % 16, (index * 3) % 16 + 3).map((item) => item[1])];
-  const shuffled = [...options].sort((a,b) => (a + country).localeCompare(b + country));
-  return { category: "World capitals", prompt: `What is the capital of ${country}?`, visual: flag, options: shuffled, answer: shuffled.indexOf(capital), fact: `${capital} is the capital of ${country}.` };
-});
+const CAPITAL_QUESTIONS: Question[] = CAPITAL_PAIRS.map(([country,capital,flag]) => ({
+  category: "World capitals", prompt: `What is the capital of ${country}?`, visual: flag,
+  options: [capital], answer: 0, pool: CAPITAL_PAIRS.map((item) => item[1]),
+  fact: `${capital} is the capital of ${country}.`,
+}));
 
 const TRIVIA_QUESTIONS: Question[] = [
   {category:"Science",prompt:"Which planet is known as the Red Planet?",options:["Venus","Mars","Jupiter","Mercury"],answer:1,fact:"Iron minerals in Martian soil give Mars its reddish appearance."},
@@ -78,6 +80,14 @@ function shuffle<T,>(items:T[]) {
   return copy;
 }
 
+/** Shuffles the answers, picking fresh wrong answers when the question has a pool. */
+function prepareQuestion(question:Question):Question {
+  const correct=question.options[question.answer];
+  const wrong=(question.pool??question.options).filter(option=>option!==correct);
+  const options=shuffle([correct,...shuffle(wrong).slice(0,3)]);
+  return {...question,options,answer:options.indexOf(correct)};
+}
+
 export default function KnowledgeGame({kind}:{kind:GameKind}) {
   const config=CONFIG[kind];
   const [category,setCategory]=useState("All topics");
@@ -89,8 +99,10 @@ export default function KnowledgeGame({kind}:{kind:GameKind}) {
   const [started,setStarted]=useState(false);
   const [finished,setFinished]=useState(false);
   const current=round[index];
+  // -1 means time ran out before the player chose an answer.
+  const answered=selected??(started&&!finished&&remaining===0?-1:null);
   const score=answers.reduce((total,answer,i)=>total+(answer===round[i]?.answer?1:0),0);
-  const progress=round.length?((index+(selected!==null?1:0))/round.length)*100:0;
+  const progress=round.length?((index+(answered!==null?1:0))/round.length)*100:0;
   const categories=config.categories;
   const filtered=useMemo(()=>category==="All topics"||kind!=="trivia"?config.questions:config.questions.filter(q=>q.category===category),[category,config.questions,kind]);
 
@@ -100,18 +112,14 @@ export default function KnowledgeGame({kind}:{kind:GameKind}) {
     return ()=>window.clearInterval(timer);
   },[started,finished,selected,index]);
 
-  useEffect(()=>{
-    if(started&&!finished&&selected===null&&remaining===0)setSelected(-1);
-  },[remaining,started,finished,selected]);
-
   const begin=()=>{
-    const chosen=shuffle(filtered).slice(0,Math.min(10,filtered.length));
+    const chosen=shuffle(filtered).slice(0,10).map(prepareQuestion);
     setRound(chosen);setIndex(0);setAnswers([]);setSelected(null);setRemaining(15);setFinished(false);setStarted(true);
   };
-  const choose=(choice:number)=>{if(selected!==null)return;setSelected(choice);};
+  const choose=(choice:number)=>{if(answered!==null)return;setSelected(choice);};
   const next=()=>{
-    if(selected===null)return;
-    const updated=[...answers,selected];setAnswers(updated);
+    if(answered===null)return;
+    const updated=[...answers,answered];setAnswers(updated);
     if(index+1>=round.length){setFinished(true);return;}
     setIndex(value=>value+1);setSelected(null);setRemaining(15);
   };
@@ -139,11 +147,11 @@ export default function KnowledgeGame({kind}:{kind:GameKind}) {
     {current.visual&&<div className="knowledge-visual" aria-label="Flag">{current.visual}</div>}
     <h2 className="knowledge-question">{current.prompt}</h2>
     <div className="knowledge-options">{current.options.map((option,i)=>{
-      const state=selected===null?"":i===current.answer?"correct":selected===i?"incorrect":"";
-      return <button key={option} disabled={selected!==null} className={state} onClick={()=>choose(i)}><span>{String.fromCharCode(65+i)}</span>{option}{state==="correct"?<b>✓</b>:state==="incorrect"?<b>×</b>:null}</button>;
+      const state=answered===null?"":i===current.answer?"correct":answered===i?"incorrect":"";
+      return <button key={option} disabled={answered!==null} className={state} onClick={()=>choose(i)}><span>{String.fromCharCode(65+i)}</span>{option}{state==="correct"?<b>✓</b>:state==="incorrect"?<b>×</b>:null}</button>;
     })}</div>
-    {selected!==null&&<div className="knowledge-explanation"><strong>{selected===current.answer?"Correct!":selected===-1?"Time's up!":"Not quite!"}</strong><p>{current.fact}</p></div>}
-    <button className="knowledge-primary knowledge-next" disabled={selected===null} onClick={next}>{index+1===round.length?"See results":"Next question"} <span>→</span></button>
+    {answered!==null&&<div className="knowledge-explanation"><strong>{answered===current.answer?"Correct!":answered===-1?"Time's up!":"Not quite!"}</strong><p>{current.fact}</p></div>}
+    <button className="knowledge-primary knowledge-next" disabled={answered===null} onClick={next}>{index+1===round.length?"See results":"Next question"} <span>→</span></button>
   </section>;
 }
 

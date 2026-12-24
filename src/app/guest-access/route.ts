@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { GUEST_COOKIE } from "@/lib/supabase/guard";
 
 export async function GET() {
   // Use a relative Location header so the browser stays on the public host
@@ -8,7 +9,7 @@ export async function GET() {
     headers: { Location: "/" },
   });
 
-  response.cookies.set("ajuju_guest_access", "enabled", {
+  response.cookies.set(GUEST_COOKIE, "enabled", {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
