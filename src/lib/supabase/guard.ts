@@ -15,9 +15,8 @@ export function isSupabaseConfigured() {
 /**
  * Lets onboarded players and guests through and redirects everyone else.
  *
- * Pages call this themselves because the hosting platform may not run
- * `src/proxy.ts`. The proxy is still useful for refreshing sessions, but it
- * must not be the only thing protecting a page.
+ * Pages call this themselves so that `src/proxy.ts`, which also refreshes
+ * sessions, is never the only thing protecting them.
  */
 export async function requirePlayerOrGuest() {
   // Keep the visual preview usable when Supabase is not configured.
