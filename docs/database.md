@@ -32,7 +32,8 @@ Clients never write to room tables. They call these functions, which need a sign
 | `get_room(code)` | Returns the room to its members, and marks the caller as present |
 | `set_ready(code, ready)` | Changes the caller's ready state |
 | `start_room(code)` | Host only. Needs two or more players, with everyone else present and ready |
-| `leave_room(code)` | Leaves. The host role passes on if needed |
+| `play_move(code, match, move)` | Sends a move. Returns the room with the updated match |
+| `leave_room(code)` | Leaves, which forfeits a match in progress. The host role passes on if needed |
 
 Rules:
 
@@ -40,12 +41,22 @@ Rules:
 - A waiting room closes 15 minutes after the last visit.
 - A player shows as away after 45 seconds and loses their place after 5 minutes.
 - A host who is away for 3 minutes hands over to someone who is present.
-- Leaving a started game keeps the place for 30 seconds.
 - Limits: 10 new rooms in 10 minutes, and 10 wrong codes in 5 minutes.
 
 There is no background job. The time rules run whenever someone uses the room.
 
 Realtime publishes only `rooms`. When a room's `version` changes, clients call `get_room` for the latest state. Helper functions live in the `private` schema, which clients can't reach.
+
+## Matches
+
+The database owns the board, turns, clock, result and points. A match is a `game_sessions` row, and the room snapshot includes the latest one.
+
+- Each turn has 30 seconds, plus 2 seconds for slow connections. Running out of time loses the match, which also covers players who disconnect.
+- Leaving, or joining another room, forfeits the match.
+- When a match ends, the room goes back to waiting. The same ready and start steps begin the next one, and X swaps.
+- Points: win 50, finish 30, draw 25, forfeit 0. Each match is settled once.
+
+To add another online game, give it rules in `private.game_rules`, a start and move function, and a branch in `start_room` and `play_move`. Games with hidden choices or answers must also filter the state in `private.room_snapshot`.
 
 ## Apply locally
 
