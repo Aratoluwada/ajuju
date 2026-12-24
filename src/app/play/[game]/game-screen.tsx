@@ -13,10 +13,10 @@ export default function GameScreen(){
  const params=useParams<{game:string}>(); const search=useSearchParams(); const router=useRouter();
  const game=getGame(params.game);
  if(!game)return <main className="dedicated-game"><Link href="/" className="dedicated-back">← Back</Link><h1>Game not found</h1></main>;
- const mode=game.modes.find(option=>option.mode===search.get("mode"))?.mode??game.modes[0].mode;
+ const mode=game.modes.find(option=>option.mode===search.get("mode")&&option.mode!=="friends")?.mode??game.modes[0].mode;
  if(params.game==="memory")return <main className="memory-only-screen"><button type="button" className="dedicated-close" aria-label="Close game" onClick={()=>router.push("/")}>×</button><MemoryMatch/></main>;
  return <main className="dedicated-game">
-  <header className="dedicated-header"><Link href="/" className="dedicated-back">← All games</Link><Link href="/" className="dedicated-wordmark">ajuju<span>✳</span></Link><span className="dedicated-mode">{{computer:"VS COMPUTER",two:"TWO PLAYERS",solo:"SOLO PLAY"}[mode]}</span><button type="button" className="dedicated-close" aria-label="Close game" onClick={()=>router.push("/")}>×</button></header>
+  <header className="dedicated-header"><Link href="/" className="dedicated-back">← All games</Link><Link href="/" className="dedicated-wordmark">ajuju<span>✳</span></Link><span className="dedicated-mode">{{computer:"VS COMPUTER",two:"TWO PLAYERS",friends:"FRIENDS MODE",solo:"SOLO PLAY"}[mode]}</span><button type="button" className="dedicated-close" aria-label="Close game" onClick={()=>router.push("/")}>×</button></header>
   <section className="dedicated-content"><div className="dedicated-title"><h1>{game.name}</h1></div><div className="dedicated-board">
    {params.game==="tic"&&<TicTacToe mode={mode==="two"?"two":"computer"}/>}
    {params.game==="rps"&&<RockPaperScissors/>}
