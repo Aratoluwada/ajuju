@@ -673,7 +673,12 @@ as $$
     'match', (
       select jsonb_build_object(
         'id', s.id, 'game', s.game_key, 'status', s.status, 'deadlineAt', s.deadline_at,
-        'version', s.state_version, 'state', private.match_view(s, p_user)
+        'version', s.state_version, 'state', private.match_view(s, p_user),
+        -- Includes people who have left the room since.
+        'names', (
+          select coalesce(jsonb_object_agg(p.id, p.display_name), '{}'::jsonb) from public.profiles p
+          where s.state -> 'players' ? p.id::text or p.id::text in (s.state ->> 'x', s.state ->> 'o')
+        )
       )
       from public.game_sessions s
       where s.room_id = r.id and s.status in ('active', 'finished')
