@@ -33,6 +33,7 @@ Clients never write to room tables. They call these functions, which need a sign
 | `set_ready(code, ready)` | Changes the caller's ready state |
 | `start_room(code)` | Host only. Needs two or more players, with everyone else present and ready |
 | `play_move(code, match, move)` | Sends a move. Returns the room with the updated match |
+| `set_room_option(code, option)` | Host only. Sets the topic, card theme or number of rounds |
 | `leave_room(code)` | Leaves, which forfeits a match in progress. The host role passes on if needed |
 
 Rules:
@@ -51,12 +52,24 @@ Realtime publishes only `rooms`. When a room's `version` changes, clients call `
 
 The database owns the board, turns, clock, result and points. A match is a `game_sessions` row, and the room snapshot includes the latest one.
 
-- Each turn has 30 seconds, plus 2 seconds for slow connections. Running out of time loses the match, which also covers players who disconnect.
-- Leaving, or joining another room, forfeits the match.
-- When a match ends, the room goes back to waiting. The same ready and start steps begin the next one, and X swaps.
-- Points: win 50, finish 30, draw 25, forfeit 0. Each match is settled once.
+- Every turn or question has a deadline, plus 2 seconds for slow connections. The next visit after a deadline moves the match on, so no background job is needed.
+- When a match ends, the room goes back to waiting. The same ready and start steps begin the next one.
+- Points: first 50, second 30, third 20, others 10, everyone tied 25, leaving 0. Each match is settled once.
+- `private.match_view` decides what each player sees. Answers, picks, cards and words stay out until they are revealed.
 
-To add another online game, give it rules in `private.game_rules`, a start and move function, and a branch in `start_room` and `play_move`. Games with hidden choices or answers must also filter the state in `private.room_snapshot`.
+| Game | Players | How it's won |
+|---|---|---|
+| Tic-Tac-Toe | 2 | Three in a row. 30 seconds a turn; running out of time or leaving loses |
+| Rock Paper Scissors | 2 to 8 | One point for each player you beat, over 3, 5 or 10 rounds |
+| Flag Rush, Capital Clash, Topic Trivia, Football Trivia | 2 to 8 | Most correct out of 10, then fastest answers |
+| Memory Match | 2 to 8 | First to find all 8 pairs, or most pairs after 3 minutes |
+| Word Guess | 2 to 8 | Fewest tries, then fastest. 4 minutes |
+
+If someone leaves a game of three or more, the others carry on.
+
+Online questions and words come from `private.quiz_questions` and `private.word_answers`, which are copies of `src/lib/content`. After changing that content, run `scripts/build-online-content.mjs` and add its output as a new migration.
+
+To add a game, give it rules in `private.game_rules`, then add it to `private.new_match`, `private.match_view`, `private.check_clock`, `private.leave_match` and `public.play_move`.
 
 ## Apply locally
 
