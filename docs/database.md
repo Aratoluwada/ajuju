@@ -29,4 +29,4 @@ Never use the service-role key in browser code. Trusted operations must derive t
 4. Apply migrations with `supabase db push`.
 5. Copy the project URL and publishable/anon key into `.env.local`.
 
-The migration has not been applied to a hosted Supabase project yet. Do not treat the schema as deployed until the project is linked and migration status is verified.
+The first three migrations are in the hosted project's history. Check `supabase migration list` before applying new ones.
