@@ -21,6 +21,32 @@ RLS is enabled on every table. Client policies are deliberately read-focused. Ro
 
 Never use the service-role key in browser code. Trusted operations must derive the player ID from the verified session, validate room membership and game phase, and use database transactions for competitive state transitions.
 
+## Private rooms
+
+Clients never write to room tables. They call these functions, which need a signed-in player with a finished profile:
+
+| Function | What it does |
+|---|---|
+| `create_room(game)` | Makes a room, with the caller as host |
+| `join_room(code)` | Joins or reconnects. Returns `{"error": "not_found"}` for a wrong code |
+| `get_room(code)` | Returns the room to its members, and marks the caller as present |
+| `set_ready(code, ready)` | Changes the caller's ready state |
+| `start_room(code)` | Host only. Needs two or more players, with everyone else present and ready |
+| `leave_room(code)` | Leaves. The host role passes on if needed |
+
+Rules:
+
+- A player is in one room at a time.
+- A waiting room closes 15 minutes after the last visit.
+- A player shows as away after 45 seconds and loses their place after 5 minutes.
+- A host who is away for 3 minutes hands over to someone who is present.
+- Leaving a started game keeps the place for 30 seconds.
+- Limits: 10 new rooms in 10 minutes, and 10 wrong codes in 5 minutes.
+
+There is no background job. The time rules run whenever someone uses the room.
+
+Realtime publishes only `rooms`. When a room's `version` changes, clients call `get_room` for the latest state. Helper functions live in the `private` schema, which clients can't reach.
+
 ## Apply locally
 
 1. Create a Supabase project.
