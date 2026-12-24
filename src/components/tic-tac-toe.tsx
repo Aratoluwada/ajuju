@@ -20,7 +20,7 @@ function chooseMove(board:(string|null)[],mark:string,level:string) {
   return choices[Math.floor(Math.random()*choices.length)];
 }
 const empty=()=>Array(9).fill(null) as (string|null)[];
-type Props={mode:"solo"|"computer"|"friends"};
+type Props={mode:"computer"|"two"};
 export default function TicTacToe({mode}:Props) {
   const [level,setLevel]=useState("hard");
   const [mine,setMine]=useState("X");
@@ -69,8 +69,8 @@ export default function TicTacToe({mode}:Props) {
     <div className="tic-score"><span>{names.X}<b>{score.X}</b></span><span>Draws<b>{score.draw}</b></span><span>{names.O}<b>{score.O}</b></span></div>
     {rounds>0&&<p className="word-status">{matchOver?"Match over":`Round ${played+1} of ${rounds}`}</p>}
     <p className="tic-status" role="status">{status}</p>
-    <div className="tic-board">{board.map((cell,index)=><button key={index} disabled={!!cell||!!result||matchOver||cpuTurn} className={cell==="X"?"mark-x":cell==="O"?"mark-o":""} onClick={()=>play(index)}>{cell}</button>)}</div>
+    <div className="tic-board">{board.map((cell,index)=><button key={index} type="button" aria-label={`Row ${Math.floor(index/3)+1}, column ${index%3+1}: ${cell??"empty"}`} disabled={!!cell||!!result||matchOver||cpuTurn} className={cell==="X"?"mark-x":cell==="O"?"mark-o":""} onClick={()=>play(index)}>{cell}</button>)}</div>
     {matchOver&&<p className="win-message">{matchWinner} <span>Final score {score.X} : {score.O}{score.draw?` (${score.draw} drawn)`:""}</span></p>}
-    <button className="restart-button" onClick={()=>matchOver?resetMatch(rounds):resetRound()}>{matchOver?"New match":"Restart round"}</button>
+    <button className="restart-button" onClick={()=>matchOver?resetMatch(rounds):resetRound()}>{matchOver?"New match":result?"Next round":"Restart round"}</button>
   </div>;
 }

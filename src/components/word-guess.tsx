@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-const ANSWERS = "about above abuse actor adapt admit adopt adult again agent agree ahead alarm album alert alike allow alone along alter among anger angle angry apart apple apply arena argue arise array aside asset audio avoid award aware baker basic basis beach began begin being below bench black blame blank blind block blood board boost booth bound brain brand bread break breed brief bring broad brown build built buyer cable carry catch cause chain chair chart chase cheap check chest chief child china choir civil claim class clean clear click climb clock close cloud coach coast count court cover craft crash cream crime cross crowd crown curve cycle daily dance death delay depth dirty doubt dozen draft drama dream dress drink drive early earth eight elite empty enemy enjoy enter entry equal error event every exact exist extra faith false fault fiber field fifth fifty fight final first fixed flash fleet floor focus force forty forum found frame frank fresh front fruit fully funny giant given glass globe going grace grade grand grant grass great green gross group grown guard guess guest guide happy heart heavy hence horse hotel house human ideal image index inner issue joint judge known label large laser laugh layer learn lease least leave legal level light limit links lived local logic loose lower lucky lunch magic major maker march match maybe mayor meant media metal might minor minus mixed model money month moral motor mount mouse mouth movie music needs never night noise north noted novel nurse occur ocean offer often order other ought paint panel paper party peace phase phone photo piece pilot pitch place plain plane plant plate point pound power press price pride prime print prior prize proof proud prove queen quick quiet quite radio raise range rapid ratio reach ready refer right rival river robot rough round route royal rural scale scene scope score sense serve seven shall shape share sharp sheet shelf shell shift shirt shock shoot short shown sight since sixth sixty sized skill sleep slide small smart smile smoke solid solve sorry sound south space spare speak speed spend spent split spoke sport staff stage stake stand start state steam steel stick still stock stone stood store storm story strip stuck study stuff style sugar suite super sweet table taken taste teach thank their theme there these thick thing think third those three threw throw tight times tired title today topic total touch tough tower track trade train treat trend trial tribe trick tried truck truly trust truth twice union unity until upper upset urban usage usual valid value video virus visit vital voice waste watch water wheel where which while white whole whose woman women world worry worse worst worth would wound write wrong wrote yield young youth".split(" ");
+const ANSWERS = "about above actor adapt admit adopt adult again agent agree ahead alarm album alert alike allow alone along alter among angle angry apart apple apply arena argue arise array aside asset audio avoid award aware baker basic basis beach began begin being below bench black blame blank blind block board boost booth bound brain brand bread break breed brief bring broad brown build built buyer cable carry catch cause chain chair chart chase cheap check chest chief child china choir civil claim class clean clear click climb clock close cloud coach coast count court cover craft crash cream cross crowd crown curve cycle daily dance delay depth dirty doubt dozen draft drama dream dress drive early earth eight elite empty enjoy enter entry equal error event every exact exist extra faith false fault fiber field fifth fifty final first fixed flash fleet floor focus force forty forum found frame frank fresh front fruit fully funny giant given glass globe going grace grade grand grant grass great green gross group grown guard guess guest guide happy heart heavy horse hotel house human ideal image index inner issue joint judge known label large laser laugh layer learn least leave legal level light limit links lived local logic loose lower lucky lunch magic major maker march match maybe mayor media metal might minor minus mixed model money month moral motor mount mouse mouth movie music needs never night noise north noted novel nurse occur ocean offer often order other ought paint panel paper party peace phase phone photo piece pilot pitch place plain plane plant plate point pound power press price pride prime print prior prize proof proud prove queen quick quiet quite radio raise range rapid reach ready refer right rival river robot rough round route royal rural scale scene scope score sense serve seven shall shape share sharp sheet shelf shell shift shirt shock short shown sight since sixth sixty skill sleep slide small smart smile solid solve sorry sound south space spare speak speed spend spent split sport staff stage stake stand start state steam steel stick still stock stone stood store storm story strip stuck study stuff style sugar suite super sweet table taken taste teach thank their theme there these thick thing think third those three threw throw tight times tired title today topic total touch tough tower track trade train treat trend trial tribe trick tried truck truly trust truth twice union unity until upper upset urban usage usual valid value video virus visit vital voice waste watch water wheel where which while white whole woman women world worry worse worth would write wrong wrote yield young youth".split(" ");
 
 function marks(guess: string, answer: string) {
   const result = Array(5).fill("absent");
@@ -29,18 +29,29 @@ export default function WordGuess() {
   const [guesses, setGuesses] = useState<{ word: string; marks: string[] }[]>([]);
   const [current, setCurrent] = useState("");
   const [notice, setNotice] = useState("");
+  // Wider list of real words we accept as guesses. Answers only come from ANSWERS.
+  const [dictionary, setDictionary] = useState<Set<string> | null>(null);
   const won = guesses.at(-1)?.word === answer;
   const lost = guesses.length === 6 && !won;
   const over = won || lost;
 
+  useEffect(() => {
+    let active = true;
+    fetch("/words-5.txt")
+      .then((response) => { if (!response.ok) throw new Error("Word list unavailable"); return response.text(); })
+      .then((text) => { if (active) setDictionary(new Set(text.split("\n"))); })
+      .catch(() => { /* Without the list, any five letters are accepted. */ });
+    return () => { active = false; };
+  }, []);
+
   const submit = useCallback(() => {
     if (over) return;
     if (current.length !== 5) { setNotice("Enter five letters."); return; }
-    if (!ANSWERS.includes(current)) { setNotice("That word isn't in the game dictionary."); return; }
+    if (dictionary && !dictionary.has(current) && !ANSWERS.includes(current)) { setNotice("We don't know that word. Try another."); return; }
     setGuesses((old) => [...old, { word: current, marks: marks(current, answer) }]);
     setCurrent("");
     setNotice("");
-  }, [answer, current, over]);
+  }, [answer, current, dictionary, over]);
 
   const type = useCallback((key: string) => {
     if (over) return;
@@ -52,6 +63,8 @@ export default function WordGuess() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // Let Enter press a focused button, except the on-screen letters.
+      if (event.key === "Enter" && event.target instanceof HTMLElement && event.target.closest("a, .word-actions, .dedicated-header")) return;
       if (event.key === "Enter") { event.preventDefault(); type("enter"); }
       else if (event.key === "Backspace") type("back");
       else if (/^[a-z]$/i.test(event.key)) type(event.key.toLowerCase());

@@ -29,3 +29,10 @@
 - Phase 3 includes Pin the Country.
 
 Mode choices do not change release phases unless the product owner explicitly changes scope.
+
+## Solo games (December 2026)
+
+- The menu only offers modes that work. "Play with friends" returns when Stage 3 connects real rooms.
+- Memory Match has no computer opponent, so it is offered as solo only.
+- Memory Match move limits stay at 12 (Easy), 18 (Medium) and 26 (Hard) until tested with real players.
+- Every quiz round has 10 questions, and unseen questions come first during a visit.

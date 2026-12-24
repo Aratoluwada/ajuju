@@ -32,7 +32,7 @@ const THEMES: Theme[] = [
       ["jollof","Jollof rice","🍚"],["pizza","Pizza","🍕"],["burger","Burger","🍔"],["suya","Suya","🍢"],
       ["icecream","Ice cream","🍦"],["doughnut","Doughnut","🍩"],["watermelon","Watermelon","🍉"],["banana","Banana","🍌"],
       ["taco","Taco","🌮"],["sushi","Sushi","🍣"],["popcorn","Popcorn","🍿"],["pineapple","Pineapple","🍍"],
-      ["plantain","Plantain","🍌"],["cake","Cake","🎂"],["fries","Fries","🍟"],["pepper","Pepper","🌶️"],
+      ["coconut","Coconut","🥥"],["cake","Cake","🎂"],["fries","Fries","🍟"],["pepper","Pepper","🌶️"],
     ].map(([id,name,mark]) => ({id,name,mark,tone:"food"})),
   },
   {
@@ -130,14 +130,12 @@ export default function MemoryMatch() {
   const [best, setBest] = useState<Record<string, Best>>({});
   const mismatchTimeout = useRef<number | null>(null);
 
-  const theme = THEMES.find((item) => item.id === themeId) ?? THEMES[0];
   const level = LEVELS.find((item) => item.pairs === pairs) ?? LEVELS[1];
   const complete = matched.length === pairs;
   const failed = moves >= level.moveLimit && !complete;
   const finished = complete || failed;
   const bestKey = `${themeId}-${pairs}`;
   const bestHere = best[bestKey];
-  const remaining = Math.max(0, level.moveLimit - moves);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -149,7 +147,8 @@ export default function MemoryMatch() {
 
   useEffect(() => {
     if (!started || finished) return;
-    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
+    // The clock pauses while the player is in another tab or app.
+    const timer = window.setInterval(() => { if (!document.hidden) setSeconds((value) => value + 1); }, 1000);
     return () => window.clearInterval(timer);
   }, [started, finished]);
 
@@ -185,6 +184,8 @@ export default function MemoryMatch() {
     setStarted(false);
     setSetupComplete(false);
   };
+
+  const playAgain = () => { reset(); setSetupComplete(true); };
 
   const flip = (cardId: number) => {
     if (finished || opened.length === 2 || opened.includes(cardId)) return;
@@ -247,7 +248,8 @@ export default function MemoryMatch() {
                 className={`memory-card memory-tech-card ${shown ? "revealed" : ""} ${isMatched ? "matched" : ""}`}
                 onClick={() => flip(card.id)}>
                 {shown ? <>
-                  {card.item.iconSlug ? <span className="memory-tech-mark developer"><img className="memory-brand-icon" src={`https://cdn.simpleicons.org/${card.item.iconSlug}`} alt={`${card.item.name} logo`} /></span> : <span className={`memory-tech-mark ${card.item.tone}`}>{card.item.mark}</span>}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {card.item.iconSlug ? <span className="memory-tech-mark developer"><img className="memory-brand-icon" src={`/brands/${card.item.iconSlug}.svg`} alt="" /></span> : <span className={`memory-tech-mark ${card.item.tone}`}>{card.item.mark}</span>}
                   <span className="memory-tech-name">{card.item.name}</span>
                 </> : <span className="memory-card-back">✳</span>}
               </button>
@@ -258,12 +260,12 @@ export default function MemoryMatch() {
           <strong>Theme mastered!</strong>
           <span>You matched all {pairs} pairs in {moves} moves and {formatTime(seconds)}.</span>
           {bestHere && <small>Personal best: {bestHere.moves} moves · {formatTime(bestHere.seconds)}</small>}
-          <button type="button" onClick={() => reset()}>Play again</button>
+          <div className="memory-outcome-actions"><button type="button" onClick={playAgain}>Play again</button><button type="button" className="secondary" onClick={() => reset()}>Change theme</button></div>
         </div>}
         {failed && <div className="memory-outcome memory-loss" role="status">
           <strong>Out of moves!</strong>
           <span>You found {matched.length} of {pairs} pairs. Try again.</span>
-          <button type="button" onClick={() => reset()}>Try again</button>
+          <div className="memory-outcome-actions"><button type="button" onClick={playAgain}>Try again</button><button type="button" className="secondary" onClick={() => reset()}>Change theme</button></div>
         </div>}
       </>}
     </div>

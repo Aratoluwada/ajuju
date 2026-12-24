@@ -1,7 +1,7 @@
-import { requirePlayerOrGuest } from "@/lib/supabase/guard";
-import LobbyScreen from "./lobby-screen";
+import { redirect } from "next/navigation";
 
-export default async function LobbyPage() {
-  await requirePlayerOrGuest();
-  return <LobbyScreen />;
+// Rooms aren't live yet, so the prototype lobby (src/components/game-lobby.tsx)
+// stays hidden until Stage 3 connects it to real rooms.
+export default function LobbyPage() {
+  redirect("/");
 }
