@@ -35,9 +35,7 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Refresh and verify the cookie-backed session on the server.
-  const {
-    data: { claims },
-  } = await supabase.auth.getClaims();
+  const { data: authData } = await supabase.auth.getClaims();
 
   const pathname = request.nextUrl.pathname;
   const isProtectedGameRoute =
@@ -47,7 +45,8 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/lobby/");
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
 
-  const userId = typeof claims?.sub === "string" ? claims.sub : null;
+  const userId =
+    typeof authData?.claims?.sub === "string" ? authData.claims.sub : null;
   let redirectPath: string | undefined;
 
   if (userId && (isProtectedGameRoute || isAuthRoute)) {
