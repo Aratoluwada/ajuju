@@ -41,26 +41,36 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const isProtectedGameRoute =
-    pathname.startsWith("/play") || pathname.startsWith("/lobby");
-
-  // The home page performs its own server-side profile check.
-  if (!isProtectedGameRoute) return response;
+    pathname === "/play" ||
+    pathname.startsWith("/play/") ||
+    pathname === "/lobby" ||
+    pathname.startsWith("/lobby/");
+  const isAuthRoute = pathname === "/login" || pathname === "/signup";
 
   const userId = typeof claims?.sub === "string" ? claims.sub : null;
   let redirectPath: string | undefined;
 
-  if (userId) {
+  if (userId && (isProtectedGameRoute || isAuthRoute)) {
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("username")
       .eq("id", userId)
       .maybeSingle();
 
-    if (profileError || !profile?.username) redirectPath = "/onboarding";
-  } else if (request.cookies.get("ajuju_guest_access")?.value !== "enabled") {
+    if (profileError || !profile?.username) {
+      if (isProtectedGameRoute || isAuthRoute) redirectPath = "/onboarding";
+    } else if (isAuthRoute) {
+      redirectPath = "/";
+    }
+  } else if (
+    isProtectedGameRoute &&
+    request.cookies.get("ajuju_guest_access")?.value !== "enabled"
+  ) {
     redirectPath = "/login";
   }
 
+  // The home page checks its own profile because it also supports guest access.
+  if (pathname === "/") return response;
   if (!redirectPath) return response;
 
   const redirectUrl = request.nextUrl.clone();
