@@ -307,3 +307,46 @@
   .memory-launch-sheet .memory-board{gap:9px}
   .memory-launch-sheet .memory-card{border-radius:12px}
 }
+
+
+/* Dedicated solo knowledge games */
+.knowledge-game{width:min(100%,520px);margin:0 auto;padding:8px 0 18px;color:#30283a}
+.knowledge-intro{text-align:center;padding:10px 8px 18px}
+.knowledge-symbol{display:block;font-size:46px;line-height:1.2;margin:0 auto 10px}
+.knowledge-intro h2,.knowledge-results h2{font:700 clamp(25px,5vw,34px) 'Space Grotesk',sans-serif;letter-spacing:-1px;margin:7px 0}
+.knowledge-intro>p:last-child,.knowledge-results>p:not(.kicker):not(.knowledge-final-score){font-size:13px;line-height:1.6;color:#82798c;max-width:370px;margin:8px auto}
+.knowledge-label,.knowledge-category{font-size:9px;letter-spacing:1.4px;font-weight:900;color:#958a9f;margin:18px 0 9px}
+.knowledge-categories{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.knowledge-categories button{border:1px solid #e9e2ef;background:#fff;border-radius:999px;padding:9px 13px;font-size:11px;font-weight:750;color:#645a70}
+.knowledge-categories button.selected{background:#7654d6;border-color:#7654d6;color:#fff}
+.knowledge-rules{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:20px 0 15px}
+.knowledge-rules span{background:#f4f0f8;border-radius:999px;padding:7px 10px;color:#766b82;font-size:10px;font-weight:700}
+.knowledge-primary{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;border:0;border-radius:10px;background:#7654d6;color:#fff;padding:14px 18px;font-size:12px;font-weight:850;cursor:pointer}
+.knowledge-primary:disabled{opacity:.45;cursor:not-allowed}
+.knowledge-primary span{font-size:17px}
+.knowledge-secondary{border:1px solid #e7e0ed;background:#fff;color:#6e617c;border-radius:10px;padding:13px 16px;font-size:11px;font-weight:800}
+.knowledge-progress{display:flex;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:.8px;color:#83798e}
+.knowledge-progress-track{height:6px;border-radius:20px;background:#eee9f3;overflow:hidden;margin:10px 0 13px}
+.knowledge-progress-track span{display:block;height:100%;background:#8b6be0;border-radius:20px;transition:width .2s}
+.knowledge-timer{display:flex;justify-content:space-between;align-items:center;background:#f6f2fa;border-radius:10px;padding:9px 12px;margin:14px 0}
+.knowledge-timer span{font-size:9px;letter-spacing:1px;font-weight:900;color:#8c8297}
+.knowledge-timer strong{font:700 18px 'Space Grotesk',sans-serif;color:#7654d6}
+.knowledge-timer strong.urgent{color:#d34f55}
+.knowledge-category{text-align:center;margin:15px 0 7px}
+.knowledge-visual{font-size:clamp(68px,15vw,100px);line-height:1.2;text-align:center;margin:12px auto}
+.knowledge-question{text-align:center;font:700 clamp(20px,4vw,27px) 'Space Grotesk',sans-serif;letter-spacing:-.6px;line-height:1.25;margin:12px auto 18px;max-width:440px}
+.knowledge-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.knowledge-options button{display:flex;align-items:center;gap:9px;min-height:56px;text-align:left;border:1px solid #e9e2ef;background:#fff;border-radius:10px;padding:10px;color:#40364b;font-size:12px;font-weight:750;cursor:pointer}
+.knowledge-options button>span{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:7px;background:#f1edf6;color:#76668b;font-size:10px;font-weight:900}
+.knowledge-options button b{margin-left:auto;font-size:16px}
+.knowledge-options button.correct{background:#edf8f0;border-color:#80c99a;color:#27633a}
+.knowledge-options button.incorrect{background:#fff0ef;border-color:#e8a09a;color:#a83f39}
+.knowledge-explanation{margin:13px 0;background:#f5f1fa;border-radius:10px;padding:12px 14px}
+.knowledge-explanation strong{font-size:12px;color:#7654d6}
+.knowledge-explanation p{font-size:11px;line-height:1.55;color:#756b80;margin:4px 0 0}
+.knowledge-next{margin-top:14px}
+.knowledge-results{text-align:center;padding:22px 0}
+.knowledge-final-score{font:800 58px 'Space Grotesk',sans-serif;color:#7654d6;margin:10px 0 0}
+.knowledge-final-score small{font-size:22px;color:#a69bb1}
+.knowledge-result-actions{display:grid;gap:9px;margin-top:22px}
+@media(max-width:480px){.knowledge-options{grid-template-columns:1fr}.knowledge-options button{min-height:52px}.knowledge-rules{gap:5px}.knowledge-rules span{font-size:9px;padding:7px 8px}}
