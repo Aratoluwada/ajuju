@@ -6,6 +6,7 @@ import TicTacToe from "@/components/tic-tac-toe";
 import RockPaperScissors from "@/components/rock-paper-scissors";
 import WordGuess from "@/components/word-guess";
 import FootballTrivia from "@/components/football-trivia";
+import { FlagRush, CapitalClash, TopicTrivia } from "@/components/knowledge-games";
 
 const names: Record<string,string> = { memory:"Memory Match",tic:"Tic-Tac-Toe",rps:"Rock Paper Scissors",flags:"Flag Rush",capital:"Capital Clash",trivia:"Topic Trivia",word_guess:"Word Guess",football_trivia:"Football Trivia" };
 export default function GameScreen(){
@@ -21,6 +22,8 @@ export default function GameScreen(){
    {params.game==="rps"&&<RockPaperScissors/>}
    {params.game==="word_guess"&&<WordGuess/>}
    {params.game==="football_trivia"&&<FootballTrivia/>}
-   {["flags","capital","trivia"].includes(params.game)&&<p>This game&apos;s dedicated experience is still being built.</p>}
+   {params.game==="flags"&&<FlagRush/>}
+   {params.game==="capital"&&<CapitalClash/>}
+   {params.game==="trivia"&&<TopicTrivia/>}
   </div></section></main>;
 }
