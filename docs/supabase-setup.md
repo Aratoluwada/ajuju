@@ -7,6 +7,7 @@ This repository contains these database migrations:
 - `20261220234041_tighten_function_execute_grants.sql`: keeps the room functions limited to signed-in players.
 - `20261224170000_account_management.sql`: records the profile grants, adds `delete_my_account`, and keeps rooms when their host deletes their account.
 - `20261224181500_private_rooms.sql`: the private room functions described in `docs/database.md`.
+- `20261224190000_online_tic_tac_toe.sql`: server-run Tic-Tac-Toe matches, results and points.
 
 ## 1. Link the CLI to the hosted project
 
