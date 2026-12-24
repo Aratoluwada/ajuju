@@ -36,3 +36,10 @@ Mode choices do not change release phases unless the product owner explicitly ch
 - Memory Match has no computer opponent, so it is offered as solo only.
 - Memory Match move limits stay at 12 (Easy), 18 (Medium) and 26 (Hard) until tested with real players.
 - Every quiz round has 10 questions, and unseen questions come first during a visit.
+
+## Private rooms (December 2026)
+
+- Rooms need an account. Guests see why and can sign up; the invited room is remembered for an hour in the same browser.
+- An invite link is `/room/CODE`. Opening it never joins by itself: the player taps Join.
+- Realtime only signals that a room changed. If it isn't available, the room refreshes every 4 seconds instead.
+- The lobby stays out of the menu until Stage 4 makes online matches playable. Until then, open `/lobby/tic` directly to test.

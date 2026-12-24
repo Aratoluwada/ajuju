@@ -409,3 +409,47 @@
 .danger-button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:620px){.account-actions button{font-size:12px;padding:8px 10px}.account-profile-link{max-width:96px}}
 @media(max-width:420px){.danger-actions{grid-template-columns:1fr}}
+
+
+/* Stage 3: live rooms */
+.dedicated-header{padding-right:64px}
+.lobby-back{font-size:13px}
+.lobby-heading>p:last-child{font-size:15px}
+.lobby-heading.compact{margin-bottom:22px}
+.lobby-heading.compact h1{font-size:clamp(34px,6vw,48px)}
+.lobby-card-label,.lobby-players-head>span{font-size:11px;margin-bottom:6px}
+.lobby-choice-card>p:not(.lobby-card-label){font-size:14px}
+.lobby-choice-card label{font-size:11px}
+.lobby-choice-card input{font-size:20px;height:50px}
+.lobby-choice-card{display:flex;flex-direction:column}
+.lobby-choice-card>button{margin-top:auto}
+.lobby-primary,.lobby-secondary,.lobby-start{font-size:15px;padding:15px 17px}
+.lobby-primary:disabled,.lobby-secondary:disabled{opacity:.6}
+.lobby-room .lobby-error,.lobby-choice-card .lobby-error{font-size:14px!important;margin:4px 0 12px!important}
+.lobby-share{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.lobby-share span{flex-basis:100%;text-align:right;font-size:12px;font-weight:700;color:#28794a;min-height:16px}
+.lobby-copy{font-size:13px;min-height:42px}
+.lobby-players-head{margin-top:18px;align-items:center}
+.lobby-player-list{list-style:none;margin:0;padding:0}
+.lobby-player-name{overflow:hidden}
+.lobby-player-name strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lobby-player-name small{font-size:12px;letter-spacing:0;font-weight:500;color:#81788a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lobby-ready{font-size:11px;white-space:nowrap}
+.lobby-ready.is-host{background:#f2eef9;color:#7654d6}
+.lobby-waiting-hint{font-size:14px;color:#6f6775;margin:18px 0 4px}
+.lobby-start{justify-content:center;gap:12px}
+.lobby-start.is-ready{background:#f4f0fc;color:#7654d6;box-shadow:inset 0 0 0 1px #d9cdef}
+.lobby-leave{display:block;margin:12px auto 0;font-size:14px;padding:11px 16px}
+.lobby-demo-note{font-size:14px;margin:0 0 14px}
+.lobby-started{background:#f5f1fc;border-radius:12px;padding:18px}
+.lobby-started p,.lobby-message p{font-size:15px;line-height:1.6;color:#6f6775;margin:8px 0 0}
+.lobby-message{text-align:center;padding:34px 24px}
+.lobby-message h1{font-size:clamp(30px,6vw,40px);letter-spacing:-1.5px;line-height:1.08}
+.lobby-message p strong{letter-spacing:2px;color:#7654d6}
+.lobby-message-actions{display:grid;gap:10px;max-width:320px;margin:24px auto 0}
+.lobby-message-actions>*{justify-content:center}
+.lobby-skeleton{height:62px;border-radius:10px;background:#f1ecf5;margin-top:10px;animation:lobby-pulse 1.2s ease-in-out infinite alternate}
+.lobby-skeleton.wide{height:88px;margin-top:0}
+@keyframes lobby-pulse{to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.lobby-skeleton{animation:none}}
+@media(max-width:620px){.lobby-heading>p:last-child{font-size:14px}.lobby-ready{font-size:10px}.lobby-player-name small{font-size:12px}.lobby-room-top{align-items:flex-start;flex-direction:column}.lobby-share{justify-content:flex-start}.lobby-share span{text-align:left}}

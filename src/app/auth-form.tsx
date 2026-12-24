@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { pathAfterLogin } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthMode = "login" | "signup";
@@ -66,7 +67,7 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
           setError("Please confirm your email address before logging in.");
           return;
         }
-        router.replace("/");
+        router.replace(pathAfterLogin());
         router.refresh();
       }
     } catch (cause) {

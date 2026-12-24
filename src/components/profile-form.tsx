@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { COUNTRY_OPTIONS } from "@/lib/content/country-options";
+import { pathAfterLogin } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = {
@@ -63,7 +64,7 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
       }
       if (!data) throw new Error("Your profile wasn't saved. Please try again.");
 
-      if (mode === "onboarding") router.replace("/");
+      if (mode === "onboarding") router.replace(pathAfterLogin());
       else {
         setDisplayName(cleanName);
         setSaved(true);
