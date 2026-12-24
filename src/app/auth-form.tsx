@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthMode = "login" | "signup";
-type AuthNotice = "confirmation" | "reset" | undefined;
+type AuthNotice = "confirmation" | "reset" | "reset-failed" | "deleted" | undefined;
 
 export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: AuthNotice }) {
   const router = useRouter();
@@ -15,12 +15,16 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
   const [message, setMessage] = useState(
-    notice === "reset" ? "Your password has been updated. Log in with your new password." : "",
+    notice === "reset" ? "Your password has been updated. Log in with your new password."
+      : notice === "deleted" ? "Your account has been deleted."
+      : "",
   );
   const [error, setError] = useState(
     notice === "confirmation"
-      ? "That confirmation link could not be verified. Request a fresh email and try again."
-      : "",
+      ? "We couldn't log you in from that link. If you opened it in a different browser, your email may already be confirmed, so try logging in. If not, enter your email and request a new link."
+      : notice === "reset-failed"
+        ? "That reset link didn't work. Open it in the same browser where you asked for it, or choose Forgot password to get a new one."
+        : "",
   );
   const [needsConfirmation, setNeedsConfirmation] = useState(notice === "confirmation");
   const isSignup = mode === "signup";
