@@ -45,6 +45,6 @@ Mode choices do not change release phases unless the product owner explicitly ch
 
 ## Online matches (December 2026)
 
-- Tic-Tac-Toe is the first online game. The menu offers "Play with friends" only for games with server rules.
-- Turns last 30 seconds. Running out of time, disconnecting or leaving loses the match.
-- X starts with the host, then swaps every match.
+- Every game can be played with friends: 2 players for Tic-Tac-Toe, up to 8 for the rest.
+- In Tic-Tac-Toe, turns last 30 seconds, and X starts with the host then swaps. Running out of time or leaving loses.
+- Memory Match and Word Guess are races on the same cards or word. The quizzes and Rock Paper Scissors move together, round by round.

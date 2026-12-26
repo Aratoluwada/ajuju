@@ -12,35 +12,106 @@ export type RoomMember = {
   wins: number;
 };
 
-export type TicTacToeMatch = {
+export type Match<State, Game extends string = string> = {
   id: string;
+  game: Game;
   status: "active" | "finished";
-  /** When the current turn runs out. Null once the match has ended. */
+  /** When the current turn or question ends. Null once the match has ended. */
   deadlineAt: string | null;
-  state: {
-    x: string;
-    o: string;
-    turn: string;
-    board: ("X" | "O" | null)[];
-    last: number | null;
-    line: number[] | null;
-    winner: string | null;
-    reason: "win" | "draw" | "timeout" | "left" | null;
-  };
+  /** Goes up on every change to the match, including ones only you can see. */
+  version: number;
+  /** Everyone who started the match, even if they left. */
+  names: Record<string, string>;
+  state: State;
 };
+
+export type TicTacToeState = {
+  players: string[];
+  phase?: undefined;
+  x: string;
+  o: string;
+  turn: string;
+  board: ("X" | "O" | null)[];
+  last: number | null;
+  line: number[] | null;
+  winner: string | null;
+  reason: "win" | "draw" | "timeout" | "left" | null;
+};
+
+/** What every game except Tic-Tac-Toe has in common. */
+export type GroupState = {
+  players: string[];
+  left: string[];
+  option: string | null;
+  phase: string;
+  scores: Record<string, number>;
+  standings: { userId: string; score: number; place: number; left: boolean }[] | null;
+  tied: boolean;
+  reason: "complete" | "timeout" | "left" | null;
+};
+
+export type QuizState = GroupState & {
+  phase: "question" | "reveal" | "finished";
+  round: number;
+  rounds: number;
+  question: { category: string; prompt: string; image: string | null; options: string[] };
+  myPick: number | null;
+  answered: string[];
+  /** Only sent once the question has ended. */
+  answer?: number;
+  fact?: string;
+  picks?: Record<string, number>;
+};
+
+export type RpsState = GroupState & {
+  phase: "pick" | "reveal" | "finished";
+  round: number;
+  rounds: number;
+  myPick: string | null;
+  answered: string[];
+  /** Only sent once the round has ended. */
+  picks?: Record<string, string>;
+  gains?: Record<string, number>;
+};
+
+export type MemoryState = GroupState & {
+  phase: "race" | "finished";
+  theme: string;
+  cards: number;
+  /** Card position to its place in the theme, for cards this player can see. */
+  faces: Record<number, number>;
+  board: { open: number | null; missed: number[] | null; found: number[] };
+  moves: Record<string, number>;
+};
+
+export type WordState = GroupState & {
+  phase: "race" | "finished";
+  guesses: { word: string; marks: string[] }[];
+  rivals: Record<string, string[][]>;
+  answer: string | null;
+};
+
+export type AnyMatch =
+  | Match<TicTacToeState, "tic_tac_toe">
+  | Match<RpsState, "rock_paper_scissors">
+  | Match<MemoryState, "memory_match">
+  | Match<WordState, "word_guess">
+  | Match<QuizState, "flag_rush" | "capital_clash" | "topic_trivia" | "football_trivia">;
 
 export type Room = {
   id: string;
   code: string;
   status: "lobby" | "active" | "finished" | "expired";
   game: string;
+  /** The topic, theme or number of rounds, for games that have one. */
+  option: string | null;
   maxPlayers: number;
   /** Goes up on every change, so an older reply can be ignored. */
   version: number;
   me: string;
   serverNow: string;
   /** The match being played, or the last one that ended. */
-  match: TicTacToeMatch | null;
+  match: AnyMatch | null;
   members: RoomMember[];
 };
 
@@ -62,7 +133,8 @@ export const createRoom = (game: string) => call<Room>("create_room", { p_game: 
 export const getRoom = (code: string) => call<Room | null>("get_room", { p_code: code });
 export const setReady = (code: string, ready: boolean) => call<Room>("set_ready", { p_code: code, p_ready: ready });
 export const startRoom = (code: string) => call<Room>("start_room", { p_code: code });
-export const playMove = (code: string, match: string, move: { cell: number }) => call<Room>("play_move", { p_code: code, p_match: match, p_move: move });
+export const setRoomOption = (code: string, option: string) => call<Room>("set_room_option", { p_code: code, p_option: option });
+export const playMove = (code: string, match: string, move: Record<string, unknown>) => call<Room>("play_move", { p_code: code, p_match: match, p_move: move });
 export const leaveRoom = (code: string) => call<null>("leave_room", { p_code: code });
 
 export async function joinRoom(code: string): Promise<Room> {

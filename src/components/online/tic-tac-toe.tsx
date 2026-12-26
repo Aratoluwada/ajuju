@@ -1,18 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { RoomMember, TicTacToeMatch } from "@/lib/rooms";
+import { useState } from "react";
+import type { Match, RoomMember, TicTacToeState } from "@/lib/rooms";
+import { Clock, type BoardProps } from "./shared";
 
-type Props = {
-  match: TicTacToeMatch;
-  me: string;
-  members: RoomMember[];
-  /** How far this device's clock is ahead of the server, in milliseconds. */
-  clockOffset: number;
-  onMove: (cell: number) => Promise<void>;
-};
+type Props = BoardProps<TicTacToeState> & { members: RoomMember[] };
 
-function resultText({ state }: TicTacToeMatch, me: string, rival: string) {
+function resultText({ state }: Match<TicTacToeState>, me: string, rival: string) {
   if (!state.winner) return { title: "It's a draw!", note: "Nobody gave an inch." };
   const won = state.winner === me;
   if (state.reason === "timeout") {
@@ -25,29 +19,18 @@ function resultText({ state }: TicTacToeMatch, me: string, rival: string) {
 export default function OnlineTicTacToe({ match, me, members, clockOffset, onMove }: Props) {
   const { state } = match;
   const [pending, setPending] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
 
   const playing = match.status === "active";
   const myMark = me === state.x ? "X" : "O";
   const rivalId = me === state.x ? state.o : state.x;
-  const nameOf = (id: string) => members.find((member) => member.userId === id)?.displayName ?? "Your friend";
+  const nameOf = (id: string) => match.names[id] ?? "Your friend";
   const winsOf = (id: string) => members.find((member) => member.userId === id)?.wins ?? 0;
   const myTurn = playing && state.turn === me;
-
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(timer);
-  }, [playing]);
-
-  const secondsLeft = match.deadlineAt
-    ? Math.min(30, Math.max(0, Math.ceil((new Date(match.deadlineAt).getTime() - (now - clockOffset)) / 1000)))
-    : 0;
 
   async function play(cell: number) {
     if (!myTurn || pending !== null || state.board[cell]) return;
     setPending(cell);
-    try { await onMove(cell); }
+    try { await onMove({ cell }); }
     finally { setPending(null); }
   }
 
@@ -69,11 +52,7 @@ export default function OnlineTicTacToe({ match, me, members, clockOffset, onMov
           ? <><strong>{result.title}</strong><span>{result.note}</span></>
           : <strong>{myTurn ? "Your turn" : `${nameOf(rivalId)}'s turn`}</strong>}
       </div>
-      {playing && (
-        <div className={`online-clock ${secondsLeft <= 10 ? "urgent" : ""}`} role="timer" aria-label={`${secondsLeft} seconds left`}>
-          <span style={{ width: `${(secondsLeft / 30) * 100}%` }} /><b>{secondsLeft}s</b>
-        </div>
-      )}
+      {playing && <Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={30} />}
       <div className="tic-board">
         {state.board.map((cell, index) => {
           const mark = cell ?? (pending === index ? myMark : null);
