@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import Link from "next/link";
 import ProfileForm from "@/components/profile-form";
 
 export default async function OnboardingPage() {
@@ -31,22 +30,14 @@ export default async function OnboardingPage() {
     profile.display_name?.startsWith("Player-") ? "" : profile.display_name ?? "";
 
   return (
-    <main className="auth-page">
-      <Link href="/" className="auth-brand">ajuju<span>✳</span></Link>
-      <section className="auth-card onboarding-card">
-        <p className="kicker">WELCOME TO THE PLAYGROUND</p>
-        <h1>Make it yours.</h1>
-        <p className="auth-subtitle">
-          Set up your player profile. Your username is how friends will find and recognise you on Ajuju.
-        </p>
-        <ProfileForm
-          mode="onboarding"
-          initialDisplayName={initialDisplayName}
-          initialUsername=""
-          initialCountryCode={profile.country_code?.trim() || "NG"}
-        />
-        <p className="auth-legal">You can change these later from your profile.</p>
-      </section>
+    <main className="screen">
+      <h1 className="big-title">Pick your player</h1>
+      <ProfileForm
+        mode="onboarding"
+        initialDisplayName={initialDisplayName}
+        initialUsername=""
+        initialCountryCode={profile.country_code?.trim() || "NG"}
+      />
     </main>
   );
 }

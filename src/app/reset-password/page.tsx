@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import FormTop from "@/components/ui/form-top";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ResetPasswordPage() {
@@ -45,23 +45,19 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="auth-page">
-      <Link href="/" className="auth-brand">ajuju<span>✳</span></Link>
-      <section className="auth-card">
-        <p className="kicker">SECURE YOUR ACCOUNT</p>
-        <h1>Choose a new password.</h1>
-        <p className="auth-subtitle">Use at least 8 characters. You’ll be able to log in with it right away.</p>
-        <form onSubmit={submit} className="auth-form">
-          <label htmlFor="password">New password</label>
-          <input id="password" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required />
-          <label htmlFor="confirm-password">Confirm new password</label>
-          <input id="confirm-password" type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
-          {error && <p className="auth-error" role="alert">{error}</p>}
-          {success && <p className="auth-success" role="status">Password updated. Taking you to login…</p>}
-          <button className="auth-submit" type="submit" disabled={busy || success}>{busy ? "Updating…" : "Update password"}<span>→</span></button>
-        </form>
-        <p className="auth-switch"><Link href="/login">Back to log in</Link></p>
-      </section>
+    <main className="screen">
+      <FormTop href="/profile" />
+      <h1 className="big-title">Choose a new password</h1>
+      <p className="section-note">Use at least 8 characters. You&apos;ll log in with it next.</p>
+      <form onSubmit={submit} className="form">
+        <label htmlFor="password">New password</label>
+        <input id="password" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required />
+        <label htmlFor="confirm-password">Type it again</label>
+        <input id="confirm-password" type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+        {error && <p className="error" role="alert">{error}</p>}
+        {success && <p className="notice" role="status">Password changed. Taking you to log in.</p>}
+        <button className="btn" type="submit" disabled={busy || success}>{busy ? "Saving" : "Save password"}</button>
+      </form>
     </main>
   );
 }

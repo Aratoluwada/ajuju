@@ -1,28 +1,28 @@
 "use client";
 
 import Link from "next/link";
+import { Sticker } from "@/components/ui/art";
+import GameTop from "@/components/ui/game-top";
 import { rememberRoom } from "@/lib/rooms";
 
 /** Shown to guests and visitors, because rooms need an account. */
-export default function RoomGate({ code, needsProfile }: { code?: string; needsProfile: boolean }) {
-  const remember = () => { if (code) rememberRoom(code); };
+export default function RoomGate({ code, needsProfile }: { code: string; needsProfile: boolean }) {
+  const remember = () => rememberRoom(code);
   return (
-    <div className="lobby-room lobby-message">
-      <h1>{code ? "You've been invited to play." : "Play with your friends."}</h1>
-      <p>
+    <main className="screen lime message-screen">
+      <GameTop href="/" label="Back to games" />
+      <Sticker art="drum" size={176} tilt={-6} />
+      <h1>You&apos;ve been invited to play</h1>
+      <p>{needsProfile ? "Pick your player first, so your friends know who you are." : "Make a free account to join your friends. We'll bring you straight back here."}</p>
+      <p>Room code <strong className="code-chip">{code}</strong></p>
+      <div className="stack">
         {needsProfile
-          ? "Choose a username first, so your friends know who you are."
-          : "You need a free account to play with friends. You can still play every solo game as a guest."}
-      </p>
-      {code && <p>Room code: <strong>{code}</strong></p>}
-      <div className="lobby-message-actions">
-        {needsProfile
-          ? <Link className="lobby-primary" href="/onboarding" onClick={remember}>Finish my profile</Link>
+          ? <Link className="btn" href="/onboarding" onClick={remember}>Pick my player</Link>
           : <>
-            <Link className="lobby-primary" href="/signup" onClick={remember}>Create account</Link>
-            <Link className="lobby-secondary" href="/login" onClick={remember}>Log in</Link>
+            <Link className="btn" href="/signup" onClick={remember}>Make my player</Link>
+            <Link className="btn soft" href="/login" onClick={remember}>Log in</Link>
           </>}
       </div>
-    </div>
+    </main>
   );
 }

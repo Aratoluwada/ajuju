@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import FormTop from "@/components/ui/form-top";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ForgotPasswordPage() {
@@ -29,21 +29,17 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="auth-page">
-      <Link href="/" className="auth-brand">ajuju<span>✳</span></Link>
-      <section className="auth-card">
-        <p className="kicker">ACCOUNT RECOVERY</p>
-        <h1>Forgot your password?</h1>
-        <p className="auth-subtitle">Enter the email address on your Ajuju account and we’ll send you a reset link.</p>
-        <form onSubmit={submit} className="auth-form">
-          <label htmlFor="email">Email address</label>
-          <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required />
-          {error && <p className="auth-error" role="alert">{error}</p>}
-          {message && <p className="auth-success" role="status">{message}</p>}
-          <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Sending…" : "Send reset link"}<span>→</span></button>
-        </form>
-        <p className="auth-switch"><Link href="/login">Back to log in</Link></p>
-      </section>
+    <main className="screen">
+      <FormTop href="/login" />
+      <h1 className="big-title">Forgot your password?</h1>
+      <p className="section-note">Enter your email and we&apos;ll send you a link to choose a new one.</p>
+      <form onSubmit={submit} className="form">
+        <label htmlFor="email">Email</label>
+        <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required />
+        {error && <p className="error" role="alert">{error}</p>}
+        {message && <p className="notice" role="status">{message}</p>}
+        <button className="btn" type="submit" disabled={busy}>{busy ? "Sending" : "Send the link"}</button>
+      </form>
     </main>
   );
 }

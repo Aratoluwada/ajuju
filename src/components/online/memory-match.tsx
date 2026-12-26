@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import MemoryFace from "@/components/memory-face";
 import { MEMORY_THEMES } from "@/lib/content/memory-themes";
 import type { MemoryState } from "@/lib/rooms";
-import { Clock, Scores, Standings, type BoardProps } from "./shared";
+import { Clock, PlayTop, Scores, Standings, type BoardProps } from "./shared";
 
 const MISS_SHOWN_MS = 900;
 const movesText = (moves = 0) => `${moves} ${moves === 1 ? "move" : "moves"}`;
 
-export default function OnlineMemoryMatch({ match, me, clockOffset, onMove }: BoardProps<MemoryState>) {
+export default function OnlineMemoryMatch({ match, me, clockOffset, onMove, onLeave }: BoardProps<MemoryState>) {
   const { state } = match;
   const [pending, setPending] = useState<number[]>([]);
   const [hiddenMiss, setHiddenMiss] = useState("");
@@ -25,7 +25,7 @@ export default function OnlineMemoryMatch({ match, me, clockOffset, onMove }: Bo
 
   const pairs = state.cards / 2;
   if (state.phase === "finished") {
-    return <Standings match={match} me={me} detail={(id, score) => `${score} / ${pairs} pairs, ${movesText(state.moves[id])}`} />;
+    return <Standings match={match} me={me} detail={(id, score) => `${score} of ${pairs} pairs, ${movesText(state.moves[id])}`} />;
   }
 
   const theme = MEMORY_THEMES.find((item) => item.id === state.theme) ?? MEMORY_THEMES[0];
@@ -43,27 +43,25 @@ export default function OnlineMemoryMatch({ match, me, clockOffset, onMove }: Bo
       .finally(() => setPending((cards) => cards.filter((item) => item !== card)));
   }
 
-  return (
-    <section className="online-match" aria-label="Memory Match">
-      <p className="online-hint">Everyone has the same cards. First to find all {pairs} pairs wins.</p>
-      <Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={180} />
-      <Scores match={match} me={me} score={(id) => `${state.scores[id] ?? 0} / ${pairs}`} note={(id) => movesText(state.moves[id])} />
-      <div className="memory-board online-memory">
-        {Array.from({ length: state.cards }, (_, card) => {
-          const up = isUp(card);
-          const item = up ? theme.cards[state.faces[card]] : undefined;
-          return (
-            <button
-              key={card}
-              type="button"
-              className={`memory-card memory-tech-card ${item ? "revealed" : ""} ${state.board.found.includes(card) ? "matched" : ""} ${pending.includes(card) ? "is-pending" : ""}`}
-              aria-label={item ? item.name : `Hidden card ${card + 1}`}
-              disabled={up || waiting || missShown}
-              onClick={() => flip(card)}
-            >{item ? <MemoryFace item={item} /> : <span className="memory-card-back">✳</span>}</button>
-          );
-        })}
-      </div>
-    </section>
-  );
+  return <>
+    <PlayTop onLeave={onLeave}><Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={180} /></PlayTop>
+    <Scores match={match} me={me} score={(id) => `${state.scores[id] ?? 0} of ${pairs}`} />
+    <p className="board-note">First to find all {pairs} pairs wins.</p>
+    <div className={`memory-board pairs-${pairs}`}>
+      {Array.from({ length: state.cards }, (_, card) => {
+        const up = isUp(card);
+        const item = up ? theme.cards[state.faces[card]] : undefined;
+        return (
+          <button
+            key={card}
+            type="button"
+            className={`memory-card ${item ? "up" : ""} ${state.board.found.includes(card) ? "found" : ""} ${pending.includes(card) ? "sending" : ""}`}
+            aria-label={item ? item.name : `Hidden card ${card + 1}`}
+            disabled={up || waiting || missShown}
+            onClick={() => flip(card)}
+          >{item && <MemoryFace item={item} />}</button>
+        );
+      })}
+    </div>
+  </>;
 }

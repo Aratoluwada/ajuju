@@ -28,20 +28,18 @@ export default function DeleteAccount({ username }: { username: string }) {
   }
 
   if (!open) {
-    return <button type="button" className="danger-link" onClick={() => setOpen(true)}>Delete my account</button>;
+    return <button type="button" className="text-button danger" onClick={() => setOpen(true)}>Delete my account</button>;
   }
 
   return (
-    <form className="auth-form danger-zone" onSubmit={deleteAccount}>
+    <form className="form danger-zone" onSubmit={deleteAccount}>
       <strong>Delete your account?</strong>
-      <p>This removes your profile, friends and online history for good. It can&apos;t be undone.</p>
+      <p>This removes your profile, stickers and online history for good. It can&apos;t be undone.</p>
       <label htmlFor="confirm-username">Type {username} to confirm</label>
       <input id="confirm-username" autoComplete="off" autoCapitalize="none" value={typed} onChange={(event) => setTyped(event.target.value.trim())} required />
-      {error && <p className="auth-error" role="alert">{error}</p>}
-      <div className="danger-actions">
-        <button type="button" className="auth-secondary" onClick={() => { setOpen(false); setTyped(""); setError(""); }} disabled={busy}>Keep my account</button>
-        <button type="submit" className="danger-button" disabled={busy || typed !== username}>{busy ? "Deleting…" : "Delete account"}</button>
-      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button type="button" className="btn" onClick={() => { setOpen(false); setTyped(""); setError(""); }} disabled={busy}>Keep my account</button>
+      <button type="submit" className="btn soft" disabled={busy || typed !== username}>{busy ? "Deleting" : "Delete account"}</button>
     </form>
   );
 }

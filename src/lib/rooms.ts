@@ -5,6 +5,7 @@ export type RoomMember = {
   username: string;
   displayName: string;
   countryCode: string | null;
+  avatar: number;
   isHost: boolean;
   isReady: boolean;
   isAway: boolean;
@@ -22,6 +23,7 @@ export type Match<State, Game extends string = string> = {
   version: number;
   /** Everyone who started the match, even if they left. */
   names: Record<string, string>;
+  avatars: Record<string, number>;
   state: State;
 };
 

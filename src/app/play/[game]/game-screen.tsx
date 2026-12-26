@@ -1,29 +1,42 @@
 "use client";
-import Link from "next/link";
-import { useParams, useSearchParams, useRouter } from "next/navigation";
-import MemoryMatch from "@/components/memory-match";
-import TicTacToe from "@/components/tic-tac-toe";
-import RockPaperScissors from "@/components/rock-paper-scissors";
-import WordGuess from "@/components/word-guess";
-import FootballTrivia from "@/components/football-trivia";
-import { FlagRush, CapitalClash, TopicTrivia } from "@/components/knowledge-games";
+
+import { useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
+import GameCover from "@/components/game-cover";
+import SoloMemoryMatch from "@/components/solo/memory-match";
+import SoloQuiz from "@/components/solo/quiz";
+import SoloRockPaperScissors from "@/components/solo/rock-paper-scissors";
+import SoloTicTacToe from "@/components/solo/tic-tac-toe";
+import SoloWordGuess from "@/components/solo/word-guess";
 import { getGame } from "@/lib/content/games";
 
-export default function GameScreen(){
- const params=useParams<{game:string}>(); const search=useSearchParams(); const router=useRouter();
- const game=getGame(params.game);
- if(!game)return <main className="dedicated-game"><Link href="/" className="dedicated-back">← Back</Link><h1>Game not found</h1></main>;
- const mode=game.modes.find(option=>option.mode===search.get("mode")&&option.mode!=="friends")?.mode??game.modes[0].mode;
- if(params.game==="memory")return <main className="memory-only-screen"><button type="button" className="dedicated-close" aria-label="Close game" onClick={()=>router.push("/")}>×</button><MemoryMatch/></main>;
- return <main className="dedicated-game">
-  <header className="dedicated-header"><Link href="/" className="dedicated-back">← All games</Link><Link href="/" className="dedicated-wordmark">ajuju<span>✳</span></Link><span className="dedicated-mode">{{computer:"VS COMPUTER",two:"TWO PLAYERS",friends:"FRIENDS MODE",solo:"SOLO PLAY"}[mode]}</span><button type="button" className="dedicated-close" aria-label="Close game" onClick={()=>router.push("/")}>×</button></header>
-  <section className="dedicated-content"><div className="dedicated-title"><h1>{game.name}</h1></div><div className="dedicated-board">
-   {params.game==="tic"&&<TicTacToe mode={mode==="two"?"two":"computer"}/>}
-   {params.game==="rps"&&<RockPaperScissors/>}
-   {params.game==="word_guess"&&<WordGuess/>}
-   {params.game==="football_trivia"&&<FootballTrivia/>}
-   {params.game==="flags"&&<FlagRush/>}
-   {params.game==="capital"&&<CapitalClash/>}
-   {params.game==="trivia"&&<TopicTrivia/>}
-  </div></section></main>;
+const never = () => () => undefined;
+
+/** False on the server and for the first moment in the browser. */
+const useInBrowser = () => useSyncExternalStore(never, () => true, () => false);
+
+export default function GameScreen({ id }: { id: string }) {
+  const search = useSearchParams();
+  const inBrowser = useInBrowser();
+  const game = getGame(id)!;
+  const mode = game.modes.find((option) => option.mode === search.get("mode"))?.mode;
+
+  if (!mode) return <GameCover game={game} />;
+  // Games deal random questions and cards, so they can't be drawn on the server.
+  if (!inBrowser) {
+    return (
+      <main className={`screen pale ${game.tone}`} role="status" aria-label="Loading the game">
+        <div className="skeleton" style={{ width: 48, height: 48 }} />
+        <div className="skeleton" style={{ flex: 1 }} />
+        <div className="skeleton" style={{ height: 60 }} />
+      </main>
+    );
+  }
+  switch (game.id) {
+    case "memory": return <SoloMemoryMatch />;
+    case "tic": return <SoloTicTacToe mode={mode === "two" ? "two" : "computer"} />;
+    case "rps": return <SoloRockPaperScissors />;
+    case "word_guess": return <SoloWordGuess />;
+    default: return <SoloQuiz game={game} />;
+  }
 }

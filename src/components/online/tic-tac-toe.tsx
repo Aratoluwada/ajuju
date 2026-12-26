@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { Match, RoomMember, TicTacToeState } from "@/lib/rooms";
-import { Clock, type BoardProps } from "./shared";
+import { Avatar } from "@/components/ui/art";
+import TicBoard from "@/components/ui/tic-board";
+import { Clock, PlayTop, Winner, avatarIn, type BoardProps } from "./shared";
 
 type Props = BoardProps<TicTacToeState> & { members: RoomMember[] };
 
@@ -16,7 +18,7 @@ function resultText({ state }: Match<TicTacToeState>, me: string, rival: string)
   return won ? { title: "You win!", note: "Three in a row." } : { title: `${rival} wins!`, note: "Go again and get your own back." };
 }
 
-export default function OnlineTicTacToe({ match, me, members, clockOffset, onMove }: Props) {
+export default function OnlineTicTacToe({ match, me, members, clockOffset, onMove, onLeave }: Props) {
   const { state } = match;
   const [pending, setPending] = useState<number | null>(null);
 
@@ -35,44 +37,22 @@ export default function OnlineTicTacToe({ match, me, members, clockOffset, onMov
   }
 
   const result = playing ? null : resultText(match, me, nameOf(rivalId));
+  const winner = state.winner ? [avatarIn(match, state.winner)] : [];
+  const board = state.board.map((cell, index) => cell ?? (pending === index ? myMark : null));
 
-  return (
-    <section className="online-match" aria-label="Tic-Tac-Toe match">
-      <div className="online-players">
-        {[me, rivalId].map((id) => (
-          <div key={id} className={`online-player ${playing && state.turn === id ? "is-turn" : ""}`}>
-            <span className={`online-mark ${id === state.x ? "mark-x" : "mark-o"}`}>{id === state.x ? "X" : "O"}</span>
-            <strong>{id === me ? "You" : nameOf(id)}</strong>
-            <small>{winsOf(id)} {winsOf(id) === 1 ? "win" : "wins"}</small>
-          </div>
-        ))}
-      </div>
-      <div className="online-status" role="status">
-        {result
-          ? <><strong>{result.title}</strong><span>{result.note}</span></>
-          : <strong>{myTurn ? "Your turn" : `${nameOf(rivalId)}'s turn`}</strong>}
-      </div>
-      {playing && <Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={30} />}
-      <div className="tic-board">
-        {state.board.map((cell, index) => {
-          const mark = cell ?? (pending === index ? myMark : null);
-          const classes = [
-            mark === "X" ? "mark-x" : mark === "O" ? "mark-o" : "",
-            state.line?.includes(index) ? "in-line" : "",
-            state.last === index && playing ? "is-last" : "",
-          ].filter(Boolean).join(" ");
-          return (
-            <button
-              key={index}
-              type="button"
-              className={classes}
-              disabled={!myTurn || pending !== null || cell !== null}
-              aria-label={`Row ${Math.floor(index / 3) + 1}, column ${(index % 3) + 1}: ${mark ?? "empty"}`}
-              onClick={() => play(index)}
-            >{mark}</button>
-          );
-        })}
-      </div>
-    </section>
-  );
+  return <>
+    {playing && <PlayTop onLeave={onLeave}><Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={30} /></PlayTop>}
+    {result && <Winner avatars={winner} title={result.title} note={result.note} />}
+    <div className="versus">
+      {[me, rivalId].map((id) => (
+        <div key={id} className={playing && state.turn === id ? "on" : ""}>
+          <Avatar id={avatarIn(match, id)} size={48} />
+          <span><strong>{id === me ? "You" : nameOf(id)}</strong><small>{winsOf(id)} {winsOf(id) === 1 ? "win" : "wins"}</small></span>
+        </div>
+      ))}
+    </div>
+    {playing && <h1 className="turn" role="status">{myTurn ? "Your turn" : `${nameOf(rivalId)}'s turn`}</h1>}
+    <TicBoard board={board} line={state.line} last={playing ? state.last : null} locked={!myTurn || pending !== null} onPlay={play} />
+    {playing && <p className="board-note">You are the {myMark === "X" ? "pink X" : "blue O"}</p>}
+  </>;
 }

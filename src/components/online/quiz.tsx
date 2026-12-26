@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import type { QuizState } from "@/lib/rooms";
-import { Clock, Scores, Standings, nameIn, type BoardProps } from "./shared";
+import { Avatar } from "@/components/ui/art";
+import { Clock, PlayTop, Scores, Standings, avatarIn, nameIn, type BoardProps } from "./shared";
 
-export default function OnlineQuiz({ match, me, clockOffset, onMove }: BoardProps<QuizState>) {
+export default function OnlineQuiz({ match, me, clockOffset, onMove, onLeave }: BoardProps<QuizState>) {
   const { state } = match;
   const [pending, setPending] = useState<{ round: number; choice: number } | null>(null);
 
   if (state.phase === "finished") {
-    return <Standings match={match} me={me} detail={(_, score) => `${score} / ${state.rounds}`} />;
+    return <Standings match={match} me={me} detail={(_, score) => `${score} out of ${state.rounds}`} />;
   }
 
   const { question } = state;
@@ -24,29 +25,30 @@ export default function OnlineQuiz({ match, me, clockOffset, onMove }: BoardProp
     finally { setPending(null); }
   }
 
-  return (
-    <section className="online-match knowledge-game" aria-label="Quiz">
-      <div className="knowledge-progress"><span>QUESTION {state.round + 1} / {state.rounds}</span><span>{question.category.toUpperCase()}</span></div>
+  return <>
+    <PlayTop onLeave={onLeave} steps={{ total: state.rounds, current: state.round }}>
+      {!revealed && <Clock key={state.round} deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={15} />}
+    </PlayTop>
+    <Scores match={match} me={me} done={(id) => !revealed && state.answered.includes(id)} />
+    {/* eslint-disable-next-line @next/next/no-img-element -- small local SVG */}
+    {question.image && <div className="flag-stage small"><img key={state.round} className="flag" src={question.image} alt="" width={208} height={156} /></div>}
+    <h1 className="question">{question.prompt}</h1>
+    <div className="answers">
+      {question.options.map((option, i) => {
+        const look = revealed ? (i === state.answer ? "right" : picked === i ? "wrong" : "faded") : picked === i ? "picked" : picked !== null ? "faded" : "";
+        const pickers = revealed ? state.players.filter((id) => state.picks?.[id] === i) : [];
+        return (
+          <button key={option} type="button" className={`answer ${look}`} disabled={revealed || picked !== null} aria-pressed={picked === i} onClick={() => choose(i)}>
+            <span>{option}</span>
+            {pickers.length > 0 && <span className="avatar-pile">{pickers.map((id) => <Avatar key={id} id={avatarIn(match, id)} size={32} label={nameIn(match, id, me)} />)}</span>}
+          </button>
+        );
+      })}
+    </div>
+    <div className="after-answer" role="status">
       {revealed
-        ? <p className="online-next" role="status"><strong>{correct ? "Correct!" : picked === null ? "Time's up!" : "Not quite!"}</strong> {state.fact}</p>
-        : <Clock key={state.round} deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={15} />}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {question.image && <img key={state.round} className="knowledge-flag" src={question.image} alt="" width={160} height={120} />}
-      <h2 className="knowledge-question">{question.prompt}</h2>
-      <div className="knowledge-options">
-        {question.options.map((option, i) => {
-          const look = revealed ? (i === state.answer ? "correct" : picked === i ? "incorrect" : "") : picked === i ? "picked" : "";
-          const others = revealed ? state.players.filter((id) => id !== me && state.picks?.[id] === i).map((id) => nameIn(match, id, me)) : [];
-          return (
-            <button key={option} type="button" className={look} disabled={revealed || picked !== null} aria-pressed={picked === i} onClick={() => choose(i)}>
-              <span>{String.fromCharCode(65 + i)}</span>
-              <em>{option}{others.length > 0 && <small>{others.join(", ")}</small>}</em>
-            </button>
-          );
-        })}
-      </div>
-      {!revealed && <p className="online-hint" role="status">{picked === null ? "Pick an answer." : "Locked in. Waiting for the others."}</p>}
-      <Scores match={match} me={me} note={(id) => (!revealed && state.answered.includes(id) ? "Answered" : null)} />
-    </section>
-  );
+        ? <p><strong>{correct ? "Yes!" : picked === null ? "Time's up." : "Not this time."}</strong> {state.fact}</p>
+        : <p>{picked === null ? question.category : "Locked in. Waiting for the others."}</p>}
+    </div>
+  </>;
 }

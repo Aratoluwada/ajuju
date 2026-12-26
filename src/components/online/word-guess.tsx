@@ -3,9 +3,10 @@
 import { useCallback, useState } from "react";
 import { WordGrid, WordKeyboard, useWordCheck, useWordKeys } from "@/components/word-board";
 import type { WordState } from "@/lib/rooms";
-import { Clock, Standings, nameIn, type BoardProps } from "./shared";
+import { Avatar } from "@/components/ui/art";
+import { Clock, PlayTop, Standings, avatarIn, nameIn, type BoardProps } from "./shared";
 
-export default function OnlineWordGuess({ match, me, clockOffset, onMove }: BoardProps<WordState>) {
+export default function OnlineWordGuess({ match, me, clockOffset, onMove, onLeave }: BoardProps<WordState>) {
   const { state } = match;
   const [current, setCurrent] = useState("");
   const [notice, setNotice] = useState("");
@@ -17,8 +18,8 @@ export default function OnlineWordGuess({ match, me, clockOffset, onMove }: Boar
   const done = finished || solved || state.guesses.length >= 6;
 
   const submit = useCallback(async () => {
-    if (current.length !== 5) { setNotice("Enter five letters."); return; }
-    if (!isWord(current)) { setNotice("We don't know that word. Try another."); return; }
+    if (current.length !== 5) { setNotice("Enter five letters"); return; }
+    if (!isWord(current)) { setNotice("We don't know that word"); return; }
     setSending(true);
     setNotice("");
     try {
@@ -30,32 +31,29 @@ export default function OnlineWordGuess({ match, me, clockOffset, onMove }: Boar
     if (done || sending) return;
     if (key === "enter") void submit();
     else if (key === "back") setCurrent((word) => word.slice(0, -1));
-    else if (/^[a-z]$/.test(key)) setCurrent((word) => (word.length < 5 ? word + key : word));
+    else if (/^[a-z]$/.test(key)) { setNotice(""); setCurrent((word) => (word.length < 5 ? word + key : word)); }
   }, [done, sending, submit]);
   useWordKeys(type);
 
   if (finished) {
     return <>
       <Standings match={match} me={me} detail={(_, score) => (score > 0 ? `Got it in ${7 - score}` : "Didn't get it")} />
-      <p className="online-hint">The word was <strong>{state.answer?.toUpperCase()}</strong>.</p>
+      <p className="board-note">The word was <strong>{state.answer?.toUpperCase()}</strong>.</p>
     </>;
   }
 
   return (
-    <section className="online-match word-game" aria-label="Word Guess">
-      <p className="online-hint">Everyone has the same word. Fewest tries wins, then the fastest.</p>
-      <Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={240} />
-      <ul className="online-rivals">
+    <div className="word-screen">
+      <PlayTop onLeave={onLeave}><Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={240} /></PlayTop>
+      <ul className="rivals">
         {state.players.filter((id) => id !== me).map((id) => {
           const rows = state.rivals[id] ?? [];
           const got = (state.scores[id] ?? 0) > 0;
           return (
             <li key={id}>
-              <strong>{nameIn(match, id, me)}</strong>
-              <div aria-hidden="true">{Array.from({ length: 6 }, (_, row) => (
-                <span key={row}>{Array.from({ length: 5 }, (_, col) => <i key={col} className={rows[row]?.[col] ?? ""} />)}</span>
-              ))}</div>
-              <small>{state.left.includes(id) ? "Left" : got ? `Got it in ${rows.length}` : rows.length >= 6 ? "Out of tries" : `${rows.length} of 6 tries`}</small>
+              <Avatar id={avatarIn(match, id)} size={36} className={got ? "done" : ""} />
+              <span><strong>{nameIn(match, id, me)}</strong><small>{state.left.includes(id) ? "Left" : got ? `Got it in ${rows.length}` : rows.length >= 6 ? "Out of tries" : `${rows.length} of 6 tries`}</small></span>
+              <div aria-hidden="true">{Array.from({ length: 5 }, (_, col) => <i key={col} className={rows.at(-1)?.[col] ?? ""} />)}</div>
             </li>
           );
         })}
@@ -63,13 +61,10 @@ export default function OnlineWordGuess({ match, me, clockOffset, onMove }: Boar
       <p className="word-status" role="status">
         {solved ? `You got it in ${state.guesses.length}! Waiting for the others.`
           : done ? `The word was ${state.answer?.toUpperCase()}. Waiting for the others.`
-          : notice || `Guess ${state.guesses.length + 1} of 6`}
+          : notice || `Try ${state.guesses.length + 1} of 6. Fewest tries wins.`}
       </p>
       <WordGrid guesses={state.guesses} current={current} />
-      {!done && <>
-        <WordKeyboard guesses={state.guesses} onKey={type} />
-        <div className="word-actions"><button type="button" className="restart-button" disabled={sending} onClick={() => type("enter")}>Enter</button></div>
-      </>}
-    </section>
+      {!done && <WordKeyboard guesses={state.guesses} onKey={type} disabled={sending} />}
+    </div>
   );
 }

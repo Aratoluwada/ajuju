@@ -1,38 +1,38 @@
 export type GameMode = "solo" | "computer" | "two" | "friends";
+export type Tone = "blue" | "pink" | "yellow" | "green";
 
 export type CatalogueGame = {
   id: string;
+  /** The game's name in the database. */
+  roomKey: string;
   name: string;
-  tag: string;
-  icon: string;
-  tone: string;
-  desc: string;
-  extra?: boolean;
-  /** The game's name in the database. Set for games that can be played in a room. */
-  roomKey?: string;
-  modes: { mode: GameMode; icon: string; title: string; note: string }[];
+  /** The drawing in public/art/stickers. */
+  sticker: string;
+  tone: Tone;
+  /** One short line on the game's page. */
+  how: string;
+  players: string;
+  /** Ways to play on this device. Every game can also be played with friends. */
+  modes: { mode: Exclude<GameMode, "friends">; title: string; note: string }[];
 };
 
-const friends: CatalogueGame["modes"][number] = { mode: "friends", icon: "👯", title: "Play with friends", note: "Send a link and play on your own phones." };
-const solo = (note: string): CatalogueGame["modes"] => [{ mode: "solo", icon: "🧩", title: "Just me", note }, friends];
+const alone = (note: string): CatalogueGame["modes"] => [{ mode: "solo", title: "Just me", note }];
+const GROUP = "For 2 to 8 players";
 
-/** Only list modes that really work. Add "friends" and a roomKey once a game has online rules. */
 export const GAMES: CatalogueGame[] = [
-  { id: "football_trivia", roomKey: "football_trivia", name: "Football Trivia", tag: "THE BEAUTIFUL GAME", icon: "⚽", tone: "mint", desc: "Test your knowledge of clubs, players and football history.", extra: true, modes: solo("Pick a category and answer up to 10 questions.") },
-  { id: "memory", roomKey: "memory_match", name: "Memory Match", tag: "MEMORY", icon: "▦", tone: "lilac", desc: "Flip, remember, and find every pair.", modes: solo("Beat your personal best before you run out of moves.") },
-  { id: "tic", roomKey: "tic_tac_toe", name: "Tic-Tac-Toe", tag: "STRATEGY", icon: "×", tone: "coral", desc: "Three in a row. Simple to learn, harder to master.", modes: [
-    { mode: "computer", icon: "🤖", title: "Vs computer", note: "Play an easy or unbeatable computer." },
-    { mode: "two", icon: "👥", title: "Two players", note: "Take turns on this device." },
-    friends,
+  { id: "flags", roomKey: "flag_rush", name: "Flag Rush", sticker: "flag", tone: "blue", players: GROUP, how: "Name 10 flags, 15 seconds each.", modes: alone("Beat your best score") },
+  { id: "memory", roomKey: "memory_match", name: "Memory Match", sticker: "memory", tone: "pink", players: GROUP, how: "Flip the cards and find every pair.", modes: alone("Finish before you run out of moves") },
+  { id: "tic", roomKey: "tic_tac_toe", name: "Tic-Tac-Toe", sticker: "tic", tone: "yellow", players: "For 2 players", how: "Get three in a row before they do.", modes: [
+    { mode: "computer", title: "Beat the computer", note: "Easy or unbeatable" },
+    { mode: "two", title: "Two players", note: "Take turns on this phone" },
   ] },
-  { id: "rps", roomKey: "rock_paper_scissors", name: "Rock Paper Scissors", tag: "QUICK PLAY", icon: "✊", tone: "mint", desc: "Make your pick and see who wins.", modes: [
-    { mode: "computer", icon: "🤖", title: "Vs computer", note: "Pick your rounds and beat the computer." },
-    friends,
+  { id: "rps", roomKey: "rock_paper_scissors", name: "Rock Paper Scissors", sticker: "rps", tone: "green", players: GROUP, how: "Rock beats scissors, scissors beat paper, paper beats rock.", modes: [
+    { mode: "computer", title: "Beat the computer", note: "Pick how many rounds" },
   ] },
-  { id: "flags", roomKey: "flag_rush", name: "Flag Rush", tag: "GEOGRAPHY", icon: "⚑", tone: "sky", desc: "Recognise the flag before the clock runs out.", modes: solo("10 flags, 15 seconds each.") },
-  { id: "capital", roomKey: "capital_clash", name: "Capital Clash", tag: "GEOGRAPHY", icon: "⌖", tone: "butter", desc: "Match countries with their capitals.", modes: solo("10 capitals, 15 seconds each.") },
-  { id: "trivia", roomKey: "topic_trivia", name: "Topic Trivia", tag: "TRIVIA", icon: "?", tone: "pink", desc: "Choose a topic and test what you know.", modes: solo("Pick a topic and answer 10 questions.") },
-  { id: "word_guess", roomKey: "word_guess", name: "Word Guess", tag: "WORD GAME", icon: "▤", tone: "lilac", desc: "Find the five-letter word in six tries.", extra: true, modes: solo("Solve the word in six tries.") },
+  { id: "capital", roomKey: "capital_clash", name: "Capital Clash", sticker: "capital", tone: "pink", players: GROUP, how: "Name 10 capital cities, 15 seconds each.", modes: alone("Beat your best score") },
+  { id: "trivia", roomKey: "topic_trivia", name: "Topic Trivia", sticker: "trivia", tone: "blue", players: GROUP, how: "Pick a topic and answer 10 questions.", modes: alone("Six topics to choose from") },
+  { id: "football_trivia", roomKey: "football_trivia", name: "Football Trivia", sticker: "football", tone: "green", players: GROUP, how: "Show how much ball you know.", modes: alone("10 questions, no clock") },
+  { id: "word_guess", roomKey: "word_guess", name: "Word Guess", sticker: "word", tone: "yellow", players: GROUP, how: "Find the five-letter word in six tries.", modes: alone("A new word every time") },
 ];
 
 export const getGame = (id: string) => GAMES.find((game) => game.id === id);

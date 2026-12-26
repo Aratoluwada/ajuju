@@ -55,17 +55,20 @@ export function WordGrid({ guesses, current }: { guesses: Guess[]; current: stri
   );
 }
 
-export function WordKeyboard({ guesses, onKey }: { guesses: Guess[]; onKey: (key: string) => void }) {
+export function WordKeyboard({ guesses, onKey, disabled = false }: { guesses: Guess[]; onKey: (key: string) => void; disabled?: boolean }) {
   const state: Record<string, string> = {};
   guesses.forEach(({ word, marks }) => word.split("").forEach((letter, index) => {
     if (!(letter in state) || RANK[marks[index]] > RANK[state[letter]]) state[letter] = marks[index];
   }));
   return (
     <div className="word-keyboard">
-      {KEY_ROWS.map((row, index) => <div className="word-key-row" key={row}>
-        {row.split("").map((letter) => <button key={letter} type="button" className={`word-key ${state[letter] || ""}`} onClick={() => onKey(letter)}>{letter}</button>)}
-        {index === 2 && <button type="button" className="word-key word-wide" onClick={() => onKey("back")}>Del</button>}
-      </div>)}
+      {KEY_ROWS.map((row, index) => (
+        <div key={row}>
+          {index === 2 && <button type="button" className="word-key wide enter" disabled={disabled} onClick={() => onKey("enter")}>Enter</button>}
+          {row.split("").map((letter) => <button key={letter} type="button" className={`word-key ${state[letter] || ""}`} onClick={() => onKey(letter)}>{letter}</button>)}
+          {index === 2 && <button type="button" className="word-key wide" onClick={() => onKey("back")}>Del</button>}
+        </div>
+      ))}
     </div>
   );
 }

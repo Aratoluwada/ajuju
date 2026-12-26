@@ -42,7 +42,7 @@ export async function updateSession(request: NextRequest) {
     pathname === "/play" || pathname.startsWith("/play/");
   // Lobby and room pages decide for themselves, so they can explain why an
   // account is needed and remember the invited room.
-  const isAuthRoute = pathname === "/login" || pathname === "/signup";
+  const isAuthRoute = ["/welcome", "/login", "/signup"].includes(pathname);
 
   const userId =
     typeof authData?.claims?.sub === "string" ? authData.claims.sub : null;
@@ -64,7 +64,7 @@ export async function updateSession(request: NextRequest) {
     isProtectedGameRoute &&
     request.cookies.get("ajuju_guest_access")?.value !== "enabled"
   ) {
-    redirectPath = "/login";
+    redirectPath = "/welcome";
   }
 
   // The home page checks its own profile because it also supports guest access.

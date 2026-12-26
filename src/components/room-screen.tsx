@@ -6,6 +6,10 @@ import { useRouter } from "next/navigation";
 import { getGameByRoomKey } from "@/lib/content/games";
 import { ROOM_OPTIONS } from "@/lib/content/room-options";
 import MatchBoard from "@/components/online/match-board";
+import { Sheet } from "@/components/ui/account-sheet";
+import { Avatar, Sticker } from "@/components/ui/art";
+import GameTop from "@/components/ui/game-top";
+import Icon from "@/components/ui/icon";
 import { forgetRoom, getRoom, joinRoom, leaveRoom, playMove, setReady, setRoomOption, startRoom, type Room } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/client";
 
@@ -24,11 +28,6 @@ const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : 
 function isOlder(next: Room, current: Room) {
   if (next.version !== current.version) return next.version < current.version;
   return next.match?.id === current.match?.id && (next.match?.version ?? 0) < (current.match?.version ?? 0);
-}
-
-function countryName(code: string | null) {
-  if (!code || code.trim() === "ZZ") return null;
-  try { return new Intl.DisplayNames("en", { type: "region" }).of(code.trim()) ?? null; } catch { return null; }
 }
 
 export default function RoomScreen({ code }: { code: string }) {
@@ -129,7 +128,6 @@ export default function RoomScreen({ code }: { code: string }) {
   }
 
   const game = room ? getGameByRoomKey(room.game) : undefined;
-  const lobbyPath = game ? `/lobby/${game.id}` : "/";
 
   async function leave() {
     setBusy(true);
@@ -137,7 +135,7 @@ export default function RoomScreen({ code }: { code: string }) {
     leaving.current = true;
     try {
       await leaveRoom(code);
-      router.replace(lobbyPath);
+      router.replace("/friends");
     } catch (cause) {
       leaving.current = false;
       setError(messageOf(cause));
@@ -164,39 +162,44 @@ export default function RoomScreen({ code }: { code: string }) {
 
   if (!loaded) {
     return (
-      <div className="lobby-room" role="status" aria-label="Loading the room">
-        <div className="lobby-skeleton wide" /><div className="lobby-skeleton" /><div className="lobby-skeleton" />
-      </div>
+      <main className="screen yellow" role="status" aria-label="Loading the room">
+        <div className="skeleton" style={{ width: 48, height: 48 }} />
+        <div className="skeleton" style={{ height: 210 }} />
+        <div className="skeleton" style={{ height: 240 }} />
+      </main>
     );
   }
 
   if (!room) {
     return (
-      <div className="lobby-room lobby-message">
-        <h1>{offline ? "We can't reach the room." : wasMember ? "You're no longer in this room." : "Ready to join?"}</h1>
+      <main className="screen lime message-screen">
+        <GameTop href="/friends" label="Back" />
+        <Sticker art="drum" size={176} tilt={-6} />
+        <h1>{offline ? "We can't reach the room" : wasMember ? "You're no longer in this room" : "Ready to join?"}</h1>
         <p>{offline ? "Check your connection, then try again." : wasMember ? "Players who are away for 5 minutes lose their place." : "Your friends are waiting for you."}</p>
-        <p>Room code: <strong>{code}</strong></p>
-        {error && <p className="lobby-error" role="alert">{error}</p>}
-        <div className="lobby-message-actions">
+        <p>Room code <strong className="code-chip">{code}</strong></p>
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className="stack">
           {offline
-            ? <button type="button" className="lobby-primary" onClick={() => void refresh()}>Try again</button>
-            : <button type="button" className="lobby-primary" disabled={busy} onClick={() => act(() => joinRoom(code))}>{busy ? "Joining…" : wasMember ? "Join again" : "Join room"}</button>}
-          <Link className="lobby-secondary" href="/">Back to games</Link>
+            ? <button type="button" className="btn" onClick={() => void refresh()}>Try again</button>
+            : <button type="button" className="btn" disabled={busy} onClick={() => act(() => joinRoom(code))}>{busy ? "Joining" : wasMember ? "Join again" : "Join room"}</button>}
         </div>
-      </div>
+      </main>
     );
   }
 
   if (!open) {
     return (
-      <div className="lobby-room lobby-message">
-        <h1>This room has closed.</h1>
+      <main className="screen lime message-screen">
+        <GameTop href="/friends" label="Back" />
+        <Sticker art={game?.sticker ?? "drum"} size={176} tilt={-6} />
+        <h1>This room has closed</h1>
         <p>Rooms close 15 minutes after the last player visits.</p>
-        <div className="lobby-message-actions">
-          <Link className="lobby-primary" href={lobbyPath}>Make a new room</Link>
-          <Link className="lobby-secondary" href="/">Back to games</Link>
+        <div className="stack">
+          <Link className="btn" href="/friends">Start a new room</Link>
+          <Link className="btn plain" href="/">Back to games</Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -210,73 +213,95 @@ export default function RoomScreen({ code }: { code: string }) {
   const roomOption = ROOM_OPTIONS[room.game];
   const names = (members: typeof others) => new Intl.ListFormat("en").format(members.map((member) => member.displayName));
 
-  const hint = others.length === 0 ? "Share the code or link. You need at least one friend to start."
-    : me?.isHost ? (waitingFor.length > 0 ? `Waiting for ${names(waitingFor)}.` : "Everyone is ready. Start when you like.")
-    : me?.isReady ? `Waiting for ${host?.displayName ?? "the host"} to start.`
-    : "Tap the button when you're ready to play.";
+  const hint = others.length === 0 ? "Send the link or the code. You need at least one friend to start."
+    : me?.isHost ? (waitingFor.length > 0 ? `Waiting for ${names(waitingFor)}` : "Everyone is ready")
+    : me?.isReady ? `Waiting for ${host?.displayName ?? "the host"} to start`
+    : "Tap the button when you're ready to play";
 
-  return <>
-    <div className="lobby-heading compact">
-      <p className="kicker">{game?.name.toUpperCase()}</p>
-      {!playing && <h1>{match ? "Play again?" : "Your room."}</h1>}
-    </div>
-    <div className="lobby-room">
-      {offline && <p className="lobby-demo-note" role="status">You&apos;re offline. We&apos;ll catch up when you&apos;re back.</p>}
-      {match && (
-        <MatchBoard
-          key={match.id}
-          match={match}
-          me={room.me}
-          members={room.members}
-          clockOffset={clockOffset}
-          onMove={(move) => act(() => playMove(code, match.id, move))}
-        />
-      )}
-      {!playing && room.members.length < room.maxPlayers && (
-        <div className="lobby-room-top">
-          <div><p className="lobby-card-label">ROOM CODE</p><div className="lobby-code">{room.code}</div></div>
-          <div className="lobby-share">
-            <button type="button" className="lobby-copy" onClick={() => share("link")}>Share link</button>
-            <button type="button" className="lobby-copy" onClick={() => share("code")}>Copy code</button>
-            <span role="status">{shared}</span>
-          </div>
+  const notices = <>
+    {offline && <p className="notice" role="status">You&apos;re offline. We&apos;ll catch up when you&apos;re back.</p>}
+    {error && <p className="error" role="alert">{error}</p>}
+  </>;
+
+  const board = match && (
+    <MatchBoard
+      key={match.id}
+      match={match}
+      me={room.me}
+      members={room.members}
+      clockOffset={clockOffset}
+      onMove={(move) => act(() => playMove(code, match.id, move))}
+      onLeave={() => setConfirmLeave(true)}
+    />
+  );
+
+  if (playing) {
+    return (
+      <main className={`screen board ${room.game === "tic_tac_toe" ? "pink" : `pale ${game?.tone ?? "blue"}`}`}>
+        {board}
+        {notices}
+        {confirmLeave && (
+          <Sheet label="Leave the match?" onClose={() => setConfirmLeave(false)}>
+            <h2>Leave the match?</h2>
+            <p>{room.match?.state.players.length === 2 ? "If you leave now, your friend wins." : "You can't come back until this match ends."}</p>
+            <div className="stack">
+              <button type="button" className="btn" onClick={() => setConfirmLeave(false)}>Keep playing</button>
+              <button type="button" className="btn soft" disabled={busy} onClick={leave}>Leave anyway</button>
+            </div>
+          </Sheet>
+        )}
+      </main>
+    );
+  }
+
+  const full = room.members.length >= room.maxPlayers;
+  // Straight after a match, the same players only need the button to go again.
+  const showLobby = !match || others.length === 0;
+
+  return (
+    <main className={`screen ${match ? "lime" : "yellow"}`}>
+      <header className="game-top">
+        <button type="button" className="round-button" aria-label="Leave the room" disabled={busy} onClick={leave}><Icon name="back" /></button>
+        <h2>{game?.name}</h2>
+        {!match && <Sticker art={game?.sticker ?? "drum"} size={56} tilt={6} />}
+      </header>
+      {board}
+      {showLobby && !full && (
+        <div className="room-code">
+          <small>Friends can join with this code</small>
+          <strong aria-label={room.code.split("").join(" ")}>{room.code}</strong>
+          <button type="button" className="btn" onClick={() => share("link")}>Share link</button>
+          <button type="button" className="text-button" onClick={() => share("code")}><span role="status">{shared || "Copy the code"}</span></button>
         </div>
       )}
-      {!playing && <>{!(match && others.length > 0) && <><div className="lobby-players-head"><h2>Who&apos;s playing?</h2><span>{room.members.length} / {room.maxPlayers} PLAYERS</span></div>
-      <ul className="lobby-player-list">
-        {room.members.map((member) => (
-          <li className="lobby-player" key={member.userId}>
-            <div className="lobby-avatar" aria-hidden="true">{member.displayName.slice(0, 1).toUpperCase()}</div>
-            <div className="lobby-player-name">
-              <strong>{member.displayName}{member.userId === room.me ? " (you)" : ""}</strong>
-              <small>{[`@${member.username}`, countryName(member.countryCode)].filter(Boolean).join(" · ")}</small>
-            </div>
-            <span className={`lobby-ready ${member.isAway ? "" : member.isHost ? "is-host" : member.isReady ? "is-ready" : ""}`}>
-              {member.isAway ? "AWAY" : member.isHost ? "HOST" : member.isReady ? "READY" : "NOT READY"}
-            </span>
-          </li>
-        ))}
-      </ul></>}
+      {showLobby && (
+        <ul className="room-players">
+          {room.members.map((member) => {
+            const state = member.isAway ? "Away" : member.isHost ? "Host" : member.isReady ? "Ready" : "Not ready";
+            return (
+              <li key={member.userId}>
+                <Avatar id={member.avatar} size={room.members.length > 4 ? 76 : 100} className={`ring ${member.isAway ? "dim" : ""}`} />
+                <strong>{member.displayName}{member.userId === room.me ? " (you)" : ""}</strong>
+                <small className={state.toLowerCase().replace(" ", "-")}>{state}</small>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className="room-actions">
         {roomOption && (me?.isHost
-          ? <label className="lobby-option">{roomOption.label}
+          ? <label className="room-option"><span>{roomOption.label}</span>
             <select value={room.option ?? ""} disabled={busy} onChange={(event) => act(() => setRoomOption(code, event.target.value))}>
               {roomOption.choices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
             </select>
           </label>
-          : <p className="lobby-option">{roomOption.label} <strong>{roomOption.choices.find((choice) => choice.value === room.option)?.label}</strong></p>)}
-        <p className="lobby-waiting-hint" role="status">{hint}</p>
+          : <p className="room-option"><span>{roomOption.label}</span><strong>{roomOption.choices.find((choice) => choice.value === room.option)?.label}</strong></p>)}
+        {notices}
+        <p className="room-hint" role="status">{hint}</p>
         {me?.isHost
-          ? <button type="button" className="lobby-start" disabled={!canStart || busy} onClick={() => act(() => startRoom(code))}>{match ? "Play again" : "Start game"} <span>→</span></button>
-          : <button type="button" className={`lobby-start ${me?.isReady ? "is-ready" : ""}`} disabled={busy} onClick={() => act(() => setReady(code, !me?.isReady))}>{me?.isReady ? "I'm not ready" : match ? "Play again" : "I'm ready"}</button>}
-      </>}
-      {error && <p className="lobby-error" role="alert">{error}</p>}
-      {playing && confirmLeave
-        ? <div className="online-leave" role="alertdialog" aria-label="Leave the match?">
-          <p>{room.match?.state.players.length === 2 ? "If you leave now, your friend wins." : "You can't come back until this match ends."}</p>
-          <button type="button" className="lobby-secondary" onClick={() => setConfirmLeave(false)}>Keep playing</button>
-          <button type="button" className="lobby-leave" disabled={busy} onClick={leave}>Leave anyway</button>
-        </div>
-        : <button type="button" className="lobby-leave" disabled={busy && !playing} onClick={playing ? () => setConfirmLeave(true) : leave}>{playing ? "Leave match" : "Leave room"}</button>}
-    </div>
-  </>;
+          ? <button type="button" className="btn" disabled={!canStart || busy} onClick={() => act(() => startRoom(code))}>{match ? "Play again" : "Start game"}</button>
+          : <button type="button" className={`btn ${me?.isReady ? "soft" : ""}`} disabled={busy} onClick={() => act(() => setReady(code, !me?.isReady))}>{me?.isReady ? "I'm not ready" : match ? "Play again" : "I'm ready"}</button>}
+      </div>
+    </main>
+  );
 }

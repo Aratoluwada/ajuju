@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import FormTop from "@/components/ui/form-top";
 import { pathAfterLogin } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/client";
 
@@ -50,7 +51,7 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
         if (authError) throw authError;
         if (!data.session) {
           setNeedsConfirmation(true);
-          setMessage("Your account request is ready. Check your inbox for the confirmation email before logging in.");
+          setMessage("Nearly there. Open the link we've emailed you, then log in.");
         } else {
           router.replace("/onboarding");
           router.refresh();
@@ -99,28 +100,22 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
   }
 
   return (
-    <main className="auth-page">
-      <Link href="/" className="auth-brand">ajuju<span>✳</span></Link>
-      <section className="auth-card">
-        <p className="kicker">YOUR PLAYGROUND AWAITS</p>
-        <h1>{isSignup ? "Create your account." : "Welcome back."}</h1>
-        <p className="auth-subtitle">{isSignup ? "Make an account so your profile, friends and game progress stay yours." : "Sign in to pick up where your next game begins."}</p>
-        <form onSubmit={submit} className="auth-form">
-          <label htmlFor="email">Email address</label>
-          <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required />
-          <label htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" required />
-          {!isSignup && <div className="auth-inline-link"><Link href="/forgot-password">Forgot password?</Link></div>}
-          {error && <p className="auth-error" role="alert">{error}</p>}
-          {message && <p className="auth-success" role="status">{message}</p>}
-          <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : isSignup ? "Create account" : "Log in"}<span>→</span></button>
-        </form>
-        {needsConfirmation && <button className="auth-secondary" type="button" onClick={resendConfirmation} disabled={resending || !email.trim()}>{resending ? "Sending…" : "Resend confirmation email"}</button>}
-        {/* A plain link on purpose: next/link preloads this route, which would turn every visitor into a guest. */}
-        <a className="auth-secondary guest-access-link" href="/guest-access">Skip sign up for now →</a>
-        <p className="auth-switch">{isSignup ? "Already have an account?" : "New to Ajuju?"} <Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create an account"}</Link></p>
-        <p className="auth-legal">By continuing, you agree to use Ajuju respectfully and keep your account details secure.</p>
-      </section>
+    <main className="screen">
+      <FormTop href="/welcome" />
+      <h1 className="big-title">{isSignup ? "Make your account" : "Welcome back"}</h1>
+      <p className="section-note">{isSignup ? "Your stickers, wins and rooms stay yours on any phone." : "Log in to pick up where you stopped."}</p>
+      <form onSubmit={submit} className="form">
+        <label htmlFor="email">Email</label>
+        <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required />
+        <label htmlFor="password">Password</label>
+        <input id="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" required />
+        {!isSignup && <Link href="/forgot-password" className="text-button">Forgot password?</Link>}
+        {error && <p className="error" role="alert">{error}</p>}
+        {message && <p className="notice" role="status">{message}</p>}
+        <button className="btn" type="submit" disabled={busy}>{busy ? "One moment" : isSignup ? "Continue" : "Log in"}</button>
+      </form>
+      {needsConfirmation && <button className="btn soft" type="button" onClick={resendConfirmation} disabled={resending || !email.trim()}>{resending ? "Sending" : "Send the email again"}</button>}
+      <p className="form-switch">{isSignup ? "Already have an account?" : "New here?"} <Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Make your player"}</Link></p>
     </main>
   );
 }

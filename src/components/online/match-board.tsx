@@ -1,5 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import NewStickers from "@/components/ui/new-stickers";
+import { getGameByRoomKey } from "@/lib/content/games";
+import { recordGame } from "@/lib/player";
 import type { AnyMatch, RoomMember } from "@/lib/rooms";
 import OnlineMemoryMatch from "./memory-match";
 import OnlineQuiz from "./quiz";
@@ -13,9 +17,40 @@ type Props = {
   members: RoomMember[];
   clockOffset: number;
   onMove: (move: Record<string, unknown>) => Promise<boolean>;
+  onLeave: () => void;
 };
 
-export default function MatchBoard({ match, members, ...rest }: Props) {
+function didWin(match: AnyMatch, me: string) {
+  if (match.game === "tic_tac_toe") return match.state.winner === me;
+  return !match.state.tied && match.state.standings?.find((row) => row.userId === me)?.place === 1;
+}
+
+export default function MatchBoard(props: Props) {
+  const { match, me } = props;
+  const [earned, setEarned] = useState<string[]>([]);
+  const finished = match.status === "finished";
+  const won = finished && didWin(match, me);
+  const { id, game } = match;
+
+  useEffect(() => {
+    if (!finished) return;
+    const gameId = getGameByRoomKey(game)?.id;
+    if (!gameId) return;
+    // Each match is counted once, even if this page is opened again.
+    const timer = window.setTimeout(() => {
+      const stickers = recordGame({ game: gameId, won, online: true }, id);
+      if (stickers.length) setEarned(stickers);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [finished, won, id, game]);
+
+  return <>
+    <Board {...props} />
+    <NewStickers ids={earned} />
+  </>;
+}
+
+function Board({ match, members, ...rest }: Props) {
   switch (match.game) {
     case "tic_tac_toe": return <OnlineTicTacToe match={match} members={members} {...rest} />;
     case "rock_paper_scissors": return <OnlineRockPaperScissors match={match} {...rest} />;

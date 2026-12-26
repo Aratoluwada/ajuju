@@ -1,15 +1,11 @@
 import Link from "next/link";
+import MessageScreen from "@/components/ui/message-screen";
 
 export default function NotFound() {
   return (
-    <main className="auth-page">
-      <Link href="/" className="auth-brand">ajuju<span>✳</span></Link>
-      <section className="auth-card">
-        <p className="kicker">LOST?</p>
-        <h1>We can&apos;t find that page.</h1>
-        <p className="auth-subtitle">The link may be old or mistyped.</p>
-        <Link href="/" className="auth-submit">Back to the games<span>→</span></Link>
-      </section>
-    </main>
+    <MessageScreen art="trivia" title="We can't find that page">
+      <p>The link may be old or mistyped.</p>
+      <div className="stack"><Link href="/" className="btn">Back to games</Link></div>
+    </MessageScreen>
   );
 }

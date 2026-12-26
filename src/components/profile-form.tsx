@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import AvatarPicker from "@/components/ui/avatar-picker";
 import { COUNTRY_OPTIONS } from "@/lib/content/country-options";
+import { loadPlayer, setAvatar, usePlayer } from "@/lib/player";
 import { pathAfterLogin } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/client";
 
@@ -15,6 +17,7 @@ type Props = {
 
 export default function ProfileForm({ mode, initialDisplayName, initialUsername, initialCountryCode }: Props) {
   const router = useRouter();
+  const { avatar } = usePlayer();
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [username, setUsername] = useState(initialUsername);
   const [countryCode, setCountryCode] = useState(initialCountryCode);
@@ -35,7 +38,7 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
       return;
     }
     if (cleanName.length < 2 || cleanName.length > 40) {
-      setError("Display name must be between 2 and 40 characters.");
+      setError("Nickname must be between 2 and 40 characters.");
       return;
     }
     if (!COUNTRY_OPTIONS.some((country) => country.code === countryCode)) {
@@ -51,7 +54,7 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
 
       const { data, error: updateError } = await supabase
         .from("profiles")
-        .update({ username: cleanUsername, display_name: cleanName, country_code: countryCode })
+        .update({ username: cleanUsername, display_name: cleanName, country_code: countryCode, avatar })
         .eq("id", user.id)
         .select("id")
         .single();
@@ -64,6 +67,7 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
       }
       if (!data) throw new Error("Your profile wasn't saved. Please try again.");
 
+      await loadPlayer();
       if (mode === "onboarding") router.replace(pathAfterLogin());
       else {
         setDisplayName(cleanName);
@@ -78,8 +82,9 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
   }
 
   return (
-    <form onSubmit={saveProfile} className="auth-form">
-      <label htmlFor="display-name">Display name</label>
+    <form onSubmit={saveProfile} className="form">
+      {mode === "onboarding" && <AvatarPicker value={avatar} onChange={setAvatar} />}
+      <label htmlFor="display-name">Nickname</label>
       <input
         id="display-name"
         autoComplete="nickname"
@@ -91,7 +96,7 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
         maxLength={40}
         required
       />
-      <small className="auth-hint" id="display-name-hint">Use a nickname, not your full real name.</small>
+      <small id="display-name-hint">Use a nickname, not your full name.</small>
 
       <label htmlFor="username">Username</label>
       <div className="username-input">
@@ -110,9 +115,7 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
           required
         />
       </div>
-      <small className="auth-hint" id="username-hint">
-        3–20 characters. Use lowercase letters, numbers or underscores. Usernames are unique.
-      </small>
+      <small id="username-hint">3 to 20 letters, numbers or underscores. Nobody else can have the same one.</small>
 
       <label htmlFor="country">Country</label>
       <select id="country" value={countryCode} onChange={(event) => setCountryCode(event.target.value)} required>
@@ -120,11 +123,9 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
           <option key={country.code} value={country.code}>{country.name}</option>
         ))}
       </select>
-      {error && <p className="auth-error" role="alert">{error}</p>}
-      {saved && <p className="auth-success" role="status">Your profile is saved.</p>}
-      <button className="auth-submit" type="submit" disabled={saving}>
-        {saving ? "Saving your profile…" : mode === "onboarding" ? "Continue to Ajuju" : "Save changes"}<span>→</span>
-      </button>
+      {error && <p className="error" role="alert">{error}</p>}
+      {saved && <p className="notice" role="status">Saved.</p>}
+      <button className="btn" type="submit" disabled={saving}>{saving ? "Saving" : mode === "onboarding" ? "Continue" : "Save changes"}</button>
     </form>
   );
 }

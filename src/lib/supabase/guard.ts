@@ -51,7 +51,7 @@ export async function requirePlayerOrGuest() {
   const cookieStore = await cookies();
   if (cookieStore.get(GUEST_COOKIE)?.value === "enabled") return;
 
-  redirect("/login");
+  redirect("/welcome");
 }
 
 /** For pages that need an account, such as rooms, but want to explain why. */

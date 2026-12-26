@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createRoom, joinRoom, type Room } from "@/lib/rooms";
+import { usePlayer } from "@/lib/player";
+
+/** Starts or joins a room, and asks guests to make an account first. */
+export function useRoomEntry() {
+  const router = useRouter();
+  const { status } = usePlayer();
+  /** The game being started, or "join". */
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [needsAccount, setNeedsAccount] = useState(false);
+
+  async function enter(key: string, action: () => Promise<Room>) {
+    setBusy(key);
+    setError("");
+    try {
+      const room = await action();
+      router.push(`/room/${room.code}`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+      setBusy(null);
+    }
+  }
+
+  return {
+    busy,
+    error,
+    setError,
+    needsAccount,
+    closeAccount: () => setNeedsAccount(false),
+    start: (roomKey: string) => (status === "guest" ? setNeedsAccount(true) : void enter(roomKey, () => createRoom(roomKey))),
+    join: (code: string) => {
+      if (code.length !== 6) { setError("Room codes have 6 letters or numbers."); return; }
+      // The room page explains accounts to guests and remembers the invite.
+      if (status === "guest") router.push(`/room/${code}`);
+      else void enter("join", () => joinRoom(code));
+    },
+  };
+}

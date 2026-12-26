@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import LobbyShell from "@/components/lobby-shell";
 import RoomGate from "@/components/room-gate";
 import RoomScreen from "@/components/room-screen";
 import { getPlayerState } from "@/lib/supabase/guard";
@@ -18,11 +17,7 @@ export default async function RoomPage({ params }: { params: Promise<{ code: str
   if (upper !== code) redirect(`/room/${upper}`);
 
   const player = await getPlayerState();
-  return (
-    <LobbyShell>
-      {player === "ready"
-        ? <RoomScreen key={code} code={code} />
-        : <RoomGate code={code} needsProfile={player === "needs-profile"} />}
-    </LobbyShell>
-  );
+  return player === "ready"
+    ? <RoomScreen key={code} code={code} />
+    : <RoomGate code={code} needsProfile={player === "needs-profile"} />;
 }

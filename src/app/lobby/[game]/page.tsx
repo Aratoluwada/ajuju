@@ -1,23 +1,9 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import GameLobby from "@/components/game-lobby";
-import LobbyShell from "@/components/lobby-shell";
-import RoomGate from "@/components/room-gate";
+import { notFound, redirect } from "next/navigation";
 import { getGame } from "@/lib/content/games";
-import { getPlayerState } from "@/lib/supabase/guard";
 
-export const metadata: Metadata = { title: "Play with friends" };
-
+/** Old links. Rooms now start from the game's own page. */
 export default async function LobbyPage({ params }: { params: Promise<{ game: string }> }) {
   const game = getGame((await params).game);
-  if (!game?.roomKey) notFound();
-
-  const player = await getPlayerState();
-  return (
-    <LobbyShell>
-      {player === "ready"
-        ? <GameLobby gameName={game.name} roomKey={game.roomKey} />
-        : <RoomGate needsProfile={player === "needs-profile"} />}
-    </LobbyShell>
-  );
+  if (!game) notFound();
+  redirect(`/play/${game.id}`);
 }

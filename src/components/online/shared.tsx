@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Avatar, Sticker } from "@/components/ui/art";
+import GameTop, { TimeLeft } from "@/components/ui/game-top";
 import type { GroupState, Match } from "@/lib/rooms";
 
 export type BoardProps<State> = {
@@ -10,9 +12,11 @@ export type BoardProps<State> = {
   clockOffset: number;
   /** Resolves to false if the move wasn't accepted. */
   onMove: (move: Record<string, unknown>) => Promise<boolean>;
+  onLeave: () => void;
 };
 
 export const nameIn = (match: Match<unknown>, id: string, me: string) => (id === me ? "You" : match.names[id] ?? "A player");
+export const avatarIn = (match: Match<unknown>, id: string) => match.avatars?.[id] ?? 0;
 
 export function Clock({ deadlineAt, clockOffset, total }: { deadlineAt: string | null; clockOffset: number; total: number }) {
   const [now, setNow] = useState(() => Date.now());
@@ -22,32 +26,34 @@ export function Clock({ deadlineAt, clockOffset, total }: { deadlineAt: string |
   }, []);
   if (!deadlineAt) return null;
   const left = Math.min(total, Math.max(0, Math.ceil((new Date(deadlineAt).getTime() - (now - clockOffset)) / 1000)));
-  const label = total > 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : `${left}s`;
-  return (
-    <div className={`online-clock ${left <= Math.min(10, total / 3) ? "urgent" : ""}`} role="timer" aria-label={`${left} seconds left`}>
-      <span style={{ width: `${(left / total) * 100}%` }} /><b>{label}</b>
-    </div>
-  );
+  return <TimeLeft seconds={left} urgentAt={Math.min(10, total / 3)} />;
+}
+
+export function PlayTop({ onLeave, steps, children }: { onLeave: () => void; steps?: { total: number; current: number }; children?: React.ReactNode }) {
+  return <GameTop onClose={onLeave} label="Leave the match" steps={steps}>{children}</GameTop>;
 }
 
 /** Everyone's score while a match is on. */
-export function Scores({ match, me, note, score }: {
+export function Scores({ match, me, done, score }: {
   match: Match<GroupState>;
   me: string;
-  /** A short status for each player, such as "Answered". */
-  note?: (id: string) => string | null;
+  /** Players who have finished this turn get a green ring. */
+  done?: (id: string) => boolean;
   score?: (id: string) => string;
 }) {
   const { players, left, scores } = match.state;
   return (
-    <ul className="online-scores">
-      {players.map((id) => (
-        <li key={id} className={`${id === me ? "is-me" : ""} ${left.includes(id) ? "has-left" : ""}`}>
-          <strong>{nameIn(match, id, me)}</strong>
-          <b>{score ? score(id) : scores[id] ?? 0}</b>
-          <small>{left.includes(id) ? "Left" : note?.(id) ?? ""}</small>
-        </li>
-      ))}
+    <ul className="scores">
+      {players.map((id) => {
+        const gone = left.includes(id);
+        const ready = !gone && done?.(id);
+        return (
+          <li key={id} className={`${id === me ? "is-me" : ""} ${gone ? "gone" : ""}`}>
+            <Avatar id={avatarIn(match, id)} size={40} className={ready ? "done" : ""} label={ready ? "Done" : ""} />
+            <span><strong>{nameIn(match, id, me)}</strong><small>{gone ? "Left" : score ? score(id) : scores[id] ?? 0}</small></span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -57,24 +63,39 @@ export function Standings({ match, me, detail }: { match: Match<GroupState>; me:
   const { standings, tied, reason, players, left } = match.state;
   if (!standings) return null;
   const mine = standings.find((row) => row.userId === me);
-  const winners = standings.filter((row) => row.place === 1).map((row) => nameIn(match, row.userId, me));
+  const firsts = standings.filter((row) => row.place === 1);
+  const winners = firsts.map((row) => nameIn(match, row.userId, me));
   const stayed = players.length - left.length;
   const title = tied ? "It's a draw!"
     : mine?.place === 1 ? (winners.length > 1 ? "You share the win!" : "You win!")
     : `${new Intl.ListFormat("en").format(winners)} ${winners.length > 1 ? "win" : "wins"}!`;
   const note = reason === "left" && stayed < 2 ? "Everyone else left the match." : reason === "timeout" ? "Time ran out." : null;
+  return <>
+    <Winner avatars={(tied ? [] : firsts).slice(0, 3).map((row) => avatarIn(match, row.userId))} title={title} note={note} />
+    <ol className="standings">
+      {standings.map((row) => (
+        <li key={row.userId} className={row.userId === me ? "is-me" : ""}>
+          <b>{row.place}</b>
+          <Avatar id={avatarIn(match, row.userId)} size={44} />
+          <strong>{nameIn(match, row.userId, me)}</strong>
+          <span>{row.left ? "Left" : detail(row.userId, row.score)}</span>
+        </li>
+      ))}
+    </ol>
+  </>;
+}
+
+/** The winner with a crown. Draws have nobody to crown. */
+export function Winner({ avatars, title, note }: { avatars: number[]; title: string; note?: string | null }) {
   return (
-    <div className="online-result">
-      <div className="online-status" role="status"><strong>{title}</strong>{note && <span>{note}</span>}</div>
-      <ol className="online-standings">
-        {standings.map((row) => (
-          <li key={row.userId} className={row.userId === me ? "is-me" : ""}>
-            <b>{row.place}</b>
-            <strong>{nameIn(match, row.userId, me)}</strong>
-            <span>{row.left ? "Left" : detail(row.userId, row.score)}</span>
-          </li>
-        ))}
-      </ol>
+    <div className="winner" role="status">
+      {avatars.length > 0 && (
+        <div className="winner-faces">{avatars.map((avatar, i) => (
+          <span key={i}><Avatar id={avatar} size={avatars.length > 1 ? 88 : 128} className="ring" /><Sticker art="crown" size={avatars.length > 1 ? 56 : 80} tilt={-4} /></span>
+        ))}</div>
+      )}
+      <h1>{title}</h1>
+      {note && <p>{note}</p>}
     </div>
   );
 }
