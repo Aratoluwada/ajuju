@@ -54,7 +54,8 @@ See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/de
 
 - **Solo games:** all six Phase 1 games are playable (Memory Match, Tic-Tac-Toe, Rock Paper Scissors, Flag Rush, Capital Clash, Topic Trivia), plus two extras (Word Guess, Football Trivia).
 - **Accounts:** email sign-up, onboarding and guest access are connected to Supabase.
-- **Multiplayer:** not live. The database foundation and a prototype lobby exist, but the lobby is hidden until rooms are connected.
+- **Multiplayer:** all eight games can be played live with friends in rooms (2 to 8 players, 2 for Tic-Tac-Toe).
+- **Stickers, avatars and question of the day:** saved in the browser for guests and to the profile for members. They are for fun only and never count as points.
 
 ## Game content
 
