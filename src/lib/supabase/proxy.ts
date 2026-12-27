@@ -44,7 +44,7 @@ export async function updateSession(request: NextRequest) {
   // account is needed and remember the invited room.
   const isAuthRoute = ["/welcome", "/login", "/signup"].includes(pathname);
 
-  const userId =
+  let userId =
     typeof authData?.claims?.sub === "string" ? authData.claims.sub : null;
   let redirectPath: string | undefined;
 
@@ -55,12 +55,19 @@ export async function updateSession(request: NextRequest) {
       .eq("id", userId)
       .maybeSingle();
 
-    if (profileError || !profile?.username) {
-      if (isProtectedGameRoute || isAuthRoute) redirectPath = "/onboarding";
+    if (!profileError && !profile) {
+      // The account has been deleted, so clear what's left of the login here.
+      await supabase.auth.signOut({ scope: "local" });
+      userId = null;
+    } else if (profileError || !profile?.username) {
+      redirectPath = "/onboarding";
     } else if (isAuthRoute) {
       redirectPath = "/";
     }
-  } else if (
+  }
+
+  if (
+    !userId &&
     isProtectedGameRoute &&
     request.cookies.get("ajuju_guest_access")?.value !== "enabled"
   ) {

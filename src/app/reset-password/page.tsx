@@ -32,7 +32,8 @@ export default function ResetPasswordPage() {
       }
       if (updateError) throw updateError;
       setSuccess(true);
-      await createClient().auth.signOut();
+      // Everywhere, in case someone else knew the old password.
+      await createClient().auth.signOut({ scope: "global" });
       window.setTimeout(() => {
         router.replace("/login?reset=success");
         router.refresh();

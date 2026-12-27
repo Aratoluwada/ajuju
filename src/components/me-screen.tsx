@@ -20,7 +20,8 @@ export default function MeScreen() {
     setBusy(true);
     setError("");
     try {
-      const { error: signOutError } = await createClient().auth.signOut();
+      // Only this device. By default Supabase would log them out everywhere.
+      const { error: signOutError } = await createClient().auth.signOut({ scope: "local" });
       if (signOutError) throw signOutError;
       router.replace("/welcome");
       router.refresh();

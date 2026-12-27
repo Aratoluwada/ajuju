@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { STICKERS } from "@/lib/content/stickers";
 import { createClient } from "@/lib/supabase/client";
 
@@ -113,14 +114,17 @@ function saveToAccount() {
 }
 
 /** Works out who is logged in and joins their saved progress with this browser's. */
-export async function loadPlayer() {
+export async function loadPlayer(attempt = 0) {
   restore();
   try {
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user }, error } = await supabase.auth.getUser();
+    // A dropped connection doesn't mean they've logged out.
+    if (error && isAuthRetryableFetchError(error)) { tryAgain(attempt); return; }
     if (!user) { set({ status: "guest", id: null, name: "", username: "", country: null }); return; }
 
-    const { data } = await supabase.from("profiles").select("display_name, username, country_code, avatar, progress").eq("id", user.id).maybeSingle();
+    const { data, error: profileError } = await supabase.from("profiles").select("display_name, username, country_code, avatar, progress").eq("id", user.id).maybeSingle();
+    if (profileError) { tryAgain(attempt); return; }
     if (!data) { set({ status: "guest", id: null }); return; }
 
     const saved = clean(data.progress);
@@ -137,8 +141,14 @@ export async function loadPlayer() {
     });
     if (avatar !== data.avatar || JSON.stringify(progress) !== JSON.stringify(saved)) saveToAccount();
   } catch {
+    // Supabase isn't set up in this preview.
     set({ status: "guest", id: null });
   }
+}
+
+function tryAgain(attempt: number) {
+  if (attempt < 5) window.setTimeout(() => void loadPlayer(attempt + 1), 1000 * (attempt + 1));
+  else if (player.status === "loading") set({ status: "guest", id: null });
 }
 
 /** Clears this browser after logging out, so the next person starts fresh. */

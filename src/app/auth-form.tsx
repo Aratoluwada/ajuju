@@ -29,6 +29,7 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
         : "",
   );
   const [needsConfirmation, setNeedsConfirmation] = useState(notice === "confirmation");
+  const [hasAccount, setHasAccount] = useState(false);
   const isSignup = mode === "signup";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -37,6 +38,7 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
     setMessage("");
     setError("");
     setNeedsConfirmation(false);
+    setHasAccount(false);
 
     try {
       const supabase = createClient();
@@ -49,6 +51,12 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
           },
         });
         if (authError) throw authError;
+        // Supabase answers as if it worked when the email already has a confirmed
+        // account, but sends nothing. An empty list of identities gives it away.
+        if (data.user?.identities?.length === 0) {
+          setHasAccount(true);
+          return;
+        }
         if (!data.session) {
           setNeedsConfirmation(true);
           setMessage("Nearly there. Open the link we've emailed you, then log in.");
@@ -63,7 +71,7 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
         });
         if (authError) throw authError;
         if (!data.user.email_confirmed_at) {
-          await supabase.auth.signOut();
+          await supabase.auth.signOut({ scope: "local" });
           setNeedsConfirmation(true);
           setError("Please confirm your email address before logging in.");
           return;
@@ -91,7 +99,7 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
         options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
       });
       if (resendError) throw resendError;
-      setMessage("If this address has an account awaiting confirmation, a fresh confirmation email is on its way.");
+      setMessage("If this account still needs confirming, a new email is on its way. Check your spam folder too. If nothing comes, it may already be confirmed, so try logging in.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not resend the confirmation email.");
     } finally {
@@ -111,6 +119,7 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
         <input id="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" required />
         {!isSignup && <Link href="/forgot-password" className="text-button">Forgot password?</Link>}
         {error && <p className="error" role="alert">{error}</p>}
+        {hasAccount && <p className="notice" role="alert">This email already has an account, so there&apos;s nothing to confirm. <Link href="/login" className="text-link">Log in</Link> or <Link href="/forgot-password" className="text-link">choose a new password</Link>.</p>}
         {message && <p className="notice" role="status">{message}</p>}
         <button className="btn" type="submit" disabled={busy}>{busy ? "One moment" : isSignup ? "Continue" : "Log in"}</button>
       </form>
