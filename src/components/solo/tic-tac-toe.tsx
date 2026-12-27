@@ -7,7 +7,9 @@ import Choice, { ROUND_CHOICES } from "@/components/ui/choice";
 import GameTop from "@/components/ui/game-top";
 import RoundOver from "@/components/ui/round-over";
 import TicBoard, { Mark } from "@/components/ui/tic-board";
-import { chooseMove, judge, otherMark, type TicCells, type TicLevel, type TicMark } from "@/lib/games/computer-player";
+import LevelPicker from "@/components/ui/level-picker";
+import { chooseMove, judge, otherMark, type TicCells, type TicMark } from "@/lib/games/computer-player";
+import { lastLevel, rememberLevel, type Level } from "@/lib/games/levels";
 import { recordGame, usePlayer } from "@/lib/player";
 
 const EMPTY: TicCells = Array(9).fill(null);
@@ -15,7 +17,7 @@ const NO_SCORE = { X: 0, O: 0, draw: 0 };
 
 export default function SoloTicTacToe({ mode }: { mode: "computer" | "two" }) {
   const { avatar } = usePlayer();
-  const [level, setLevel] = useState<TicLevel>("easy");
+  const [level, setLevel] = useState<Level>(lastLevel);
   const [mine, setMine] = useState<TicMark>("X");
   const [rounds, setRounds] = useState(3);
   const [stage, setStage] = useState<"setup" | "playing" | "finished">("setup");
@@ -62,6 +64,7 @@ export default function SoloTicTacToe({ mode }: { mode: "computer" | "two" }) {
   }
 
   function newMatch() {
+    rememberLevel(level);
     setBoard(EMPTY);
     setTurn("X");
     setLast(null);
@@ -77,7 +80,7 @@ export default function SoloTicTacToe({ mode }: { mode: "computer" | "two" }) {
         <h1 className="big-title">{mode === "computer" ? "You against the computer" : "Two players, one phone"}</h1>
         <div className="setup">
           {mode === "computer" && <>
-            <Choice label="How tough?" value={level} onChange={setLevel} options={[{ value: "easy", label: "Easy" }, { value: "hard", label: "Unbeatable" }]} />
+            <LevelPicker value={level} onChange={setLevel} note={level === 5 ? "It never loses" : "How well the computer plays"} />
             <Choice label="You are" value={mine} onChange={setMine} options={[{ value: "X", label: "X, go first" }, { value: "O", label: "O, go second" }]} />
           </>}
           <Choice label="Rounds" value={rounds} onChange={setRounds} options={ROUND_CHOICES} />

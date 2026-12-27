@@ -17,10 +17,12 @@ type Props = {
   /** The game's sticker. */
   art: string;
   earned: string[];
+  /** Leaderboard points, or a note about them. */
+  points?: React.ReactNode;
   children: React.ReactNode;
 };
 
-export default function RoundOver({ title, note, celebrate, art, earned, children }: Props) {
+export default function RoundOver({ title, note, celebrate, art, earned, points, children }: Props) {
   const { avatar } = usePlayer();
   return (
     <main className="screen lime round-over">
@@ -38,6 +40,7 @@ export default function RoundOver({ title, note, celebrate, art, earned, childre
         <h1>{title}</h1>
         {note && <p>{note}</p>}
       </div>
+      {points}
       <NewStickers ids={earned} />
       <div className="stack">{children}</div>
     </main>

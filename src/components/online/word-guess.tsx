@@ -35,7 +35,7 @@ export default function OnlineWordGuess({ match, me, clockOffset, onMove, onLeav
   }, [done, sending, submit]);
   useWordKeys(type);
 
-  if (finished) {
+  if (finished && !state.solo) {
     return <>
       <Standings match={match} me={me} detail={(_, score) => (score > 0 ? `Got it in ${7 - score}` : "Didn't get it")} />
       <p className="board-note">The word was <strong>{state.answer?.toUpperCase()}</strong>.</p>
@@ -44,8 +44,8 @@ export default function OnlineWordGuess({ match, me, clockOffset, onMove, onLeav
 
   return (
     <div className="word-screen">
-      <PlayTop onLeave={onLeave}><Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={240} /></PlayTop>
-      <ul className="rivals">
+      <PlayTop onLeave={onLeave}>{!state.solo && <Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={240} />}</PlayTop>
+      {!state.solo && <ul className="rivals">
         {state.players.filter((id) => id !== me).map((id) => {
           const rows = state.rivals[id] ?? [];
           const got = (state.scores[id] ?? 0) > 0;
@@ -57,13 +57,14 @@ export default function OnlineWordGuess({ match, me, clockOffset, onMove, onLeav
             </li>
           );
         })}
-      </ul>
+      </ul>}
       <p className="word-status" role="status">
-        {solved ? `You got it in ${state.guesses.length}! Waiting for the others.`
+        {solved && state.solo ? "You got it!" : done && state.solo ? `The word was ${state.answer?.toUpperCase()}` : solved ? `You got it in ${state.guesses.length}! Waiting for the others.`
           : done ? `The word was ${state.answer?.toUpperCase()}. Waiting for the others.`
-          : notice || `Try ${state.guesses.length + 1} of 6. Fewest tries wins.`}
+          : notice || `Try ${state.guesses.length + 1} of 6${state.solo ? "" : ". Fewest tries wins."}`}
       </p>
       <WordGrid guesses={state.guesses} current={current} />
+      {state.solo && state.guesses.length === 0 && <p className="hint">Green means the right spot. Yellow means the wrong spot.</p>}
       {!done && <WordKeyboard guesses={state.guesses} onKey={type} disabled={sending} />}
     </div>
   );

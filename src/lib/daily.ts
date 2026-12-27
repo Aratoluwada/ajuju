@@ -13,7 +13,8 @@ function seeded(seed: number) {
   };
 }
 
-const POOLS = [FLAG_QUESTIONS, TRIVIA_QUESTIONS, CAPITAL_QUESTIONS];
+// Everyone gets the same question, so the hardest two levels are left out.
+const POOLS = [FLAG_QUESTIONS, TRIVIA_QUESTIONS, CAPITAL_QUESTIONS].map((pool) => pool.filter((question) => question.level <= 3));
 
 /** The day where the player is, such as "2026-12-26". */
 export function today(now = new Date()) {

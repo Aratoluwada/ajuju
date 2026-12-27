@@ -27,7 +27,7 @@ export default function OnlineQuiz({ match, me, clockOffset, onMove, onLeave }: 
 
   return <>
     <PlayTop onLeave={onLeave} steps={{ total: state.rounds, current: state.round }}>
-      {!revealed && <Clock key={state.round} deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={15} />}
+      {!revealed && <Clock key={state.round} deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={state.seconds ?? 15} />}
     </PlayTop>
     <Scores match={match} me={me} done={(id) => !revealed && state.answered.includes(id)} />
     {/* eslint-disable-next-line @next/next/no-img-element -- small local SVG */}

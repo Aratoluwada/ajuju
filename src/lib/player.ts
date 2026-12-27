@@ -16,14 +16,14 @@ export type Progress = {
   wins: number;
   /** Ids of the different games tried. */
   played: string[];
-  /** Best score by game. */
+  /** Best score by game, and by game and level, such as "flags-3". */
   best: Record<string, number>;
   daily: { day: string; pick: string; right: boolean } | null;
   /** Online matches already counted, newest last. */
   matches: string[];
 };
 
-export type GameEvent = { game: string; won: boolean; score?: number; online?: boolean };
+export type GameEvent = { game: string; won: boolean; score?: number; level?: number; race?: number; online?: boolean };
 
 export type Player = {
   /** "loading" until we know whether someone is logged in. */
@@ -156,6 +156,15 @@ export function setAvatar(avatar: number) {
   saveToAccount();
 }
 
+export const bestKey = (game: string, level: number, race = 0) => `${game}-${level}${race ? `-race${race}` : ""}`;
+
+function withBest(best: Record<string, number>, { game, level, race, score }: GameEvent) {
+  if (score === undefined) return best;
+  const next = { ...best };
+  for (const key of level ? [game, bestKey(game, level, race)] : [game]) next[key] = Math.max(next[key] ?? 0, score);
+  return next;
+}
+
 /** Counts a finished game and returns the ids of any stickers it won. */
 export function recordGame(event: GameEvent, matchId?: string): string[] {
   restore();
@@ -167,7 +176,7 @@ export function recordGame(event: GameEvent, matchId?: string): string[] {
     games: old.games + (isGame ? 1 : 0),
     wins: old.wins + (isGame && event.won ? 1 : 0),
     played: isGame ? union(old.played, [event.game]) : old.played,
-    best: event.score !== undefined && !event.online ? { ...old.best, [event.game]: Math.max(old.best[event.game] ?? 0, event.score) } : old.best,
+    best: event.online ? old.best : withBest(old.best, event),
     matches: matchId ? [...old.matches, matchId].slice(-20) : old.matches,
   };
   const won = STICKERS.filter((sticker) => !old.stickers.includes(sticker.id) && sticker.earned(event, progress)).map((sticker) => sticker.id);

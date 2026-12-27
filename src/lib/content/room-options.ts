@@ -8,6 +8,7 @@ const withAll = (label: string, values: readonly string[]) => [{ value: "all", l
 
 /** What the host can choose, by game. Values must match private.game_options. */
 export const ROOM_OPTIONS: Record<string, RoomOption | undefined> = {
+  custom_quiz: { label: "Time to answer", choices: ["15", "30", "60"].map((value) => ({ value, label: `${value} seconds` })) },
   football_trivia: { label: "Category", choices: withAll("All categories", FOOTBALL_CATEGORIES) },
   memory_match: { label: "Cards", choices: MEMORY_THEMES.map(({ id, name }) => ({ value: id, label: name })) },
   rock_paper_scissors: { label: "Rounds", choices: ["3", "5", "10"].map((value) => ({ value, label: `${value} rounds` })) },

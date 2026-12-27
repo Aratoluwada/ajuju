@@ -1,6 +1,9 @@
+import type { Level } from "./levels";
+
 export type Question = {
   id: string;
   category: string;
+  level: Level;
   prompt: string;
   correct: string;
   /** Wrong answers. When there are more than three, three are picked each time. */

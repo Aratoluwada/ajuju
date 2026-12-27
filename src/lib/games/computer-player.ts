@@ -1,8 +1,11 @@
+import type { Level } from "./levels";
+
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 
 export type TicMark = "X" | "O";
 export type TicCells = (TicMark | null)[];
-export type TicLevel = "easy" | "hard";
+/** How often the computer plays its best move, from very easy to very hard. */
+const CARE: Record<Level, number> = { 1: 0, 2: 0.4, 3: 0.65, 4: 0.88, 5: 1 };
 
 export const otherMark = (mark: TicMark): TicMark => (mark === "X" ? "O" : "X");
 
@@ -27,10 +30,10 @@ function minimax(board: TicCells, turn: TicMark, me: TicMark, depth: number): nu
   return turn === me ? Math.max(...scores) : Math.min(...scores);
 }
 
-export function chooseMove(board: TicCells, mark: TicMark, level: TicLevel): number {
+export function chooseMove(board: TicCells, mark: TicMark, level: Level): number {
   const cells = open(board);
   const pick = (from: number[]) => from[Math.floor(Math.random() * from.length)];
-  if (level === "easy") return pick(cells);
+  if (Math.random() >= CARE[level]) return pick(cells);
   const scored = cells.map((cell) => ({ cell, score: minimax(place(board, cell, mark), otherMark(mark), mark, 1) }));
   const best = Math.max(...scored.map(({ score }) => score));
   return pick(scored.filter(({ score }) => score === best).map(({ cell }) => cell));

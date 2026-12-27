@@ -13,14 +13,16 @@ type Props = {
   initialDisplayName: string;
   initialUsername: string;
   initialCountryCode: string;
+  initialOnLeaderboard?: boolean;
 };
 
-export default function ProfileForm({ mode, initialDisplayName, initialUsername, initialCountryCode }: Props) {
+export default function ProfileForm({ mode, initialDisplayName, initialUsername, initialCountryCode, initialOnLeaderboard = true }: Props) {
   const router = useRouter();
   const { avatar } = usePlayer();
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [username, setUsername] = useState(initialUsername);
   const [countryCode, setCountryCode] = useState(initialCountryCode);
+  const [onLeaderboard, setOnLeaderboard] = useState(initialOnLeaderboard);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -54,7 +56,7 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
 
       const { data, error: updateError } = await supabase
         .from("profiles")
-        .update({ username: cleanUsername, display_name: cleanName, country_code: countryCode, avatar })
+        .update({ username: cleanUsername, display_name: cleanName, country_code: countryCode, avatar, leaderboard_visible: onLeaderboard })
         .eq("id", user.id)
         .select("id")
         .single();
@@ -123,6 +125,9 @@ export default function ProfileForm({ mode, initialDisplayName, initialUsername,
           <option key={country.code} value={country.code}>{country.name}</option>
         ))}
       </select>
+      {mode === "edit" && (
+        <label className="switch"><input type="checkbox" checked={onLeaderboard} onChange={(event) => setOnLeaderboard(event.target.checked)} /><span>Show my nickname on leaderboards</span></label>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {saved && <p className="notice" role="status">Saved.</p>}
       <button className="btn" type="submit" disabled={saving}>{saving ? "Saving" : mode === "onboarding" ? "Continue" : "Save changes"}</button>

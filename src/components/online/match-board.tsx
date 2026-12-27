@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import NewStickers from "@/components/ui/new-stickers";
+import MatchPoints from "@/components/ui/match-points";
 import { getGameByRoomKey } from "@/lib/content/games";
 import { recordGame } from "@/lib/player";
-import type { AnyMatch, RoomMember } from "@/lib/rooms";
+import type { AnyMatch, Match, QuizState, RaceState, RoomMember } from "@/lib/rooms";
 import OnlineMemoryMatch from "./memory-match";
 import OnlineQuiz from "./quiz";
+import OnlineRace from "./race";
 import OnlineRockPaperScissors from "./rock-paper-scissors";
 import OnlineTicTacToe from "./tic-tac-toe";
 import OnlineWordGuess from "./word-guess";
@@ -46,6 +48,7 @@ export default function MatchBoard(props: Props) {
 
   return <>
     <Board {...props} />
+    {finished && <MatchPoints points={match.state.points?.[me]} custom={game === "custom_quiz"} />}
     <NewStickers ids={earned} />
   </>;
 }
@@ -56,6 +59,8 @@ function Board({ match, members, ...rest }: Props) {
     case "rock_paper_scissors": return <OnlineRockPaperScissors match={match} {...rest} />;
     case "memory_match": return <OnlineMemoryMatch match={match} {...rest} />;
     case "word_guess": return <OnlineWordGuess match={match} {...rest} />;
-    default: return <OnlineQuiz match={match} {...rest} />;
+    default: return "race" in match.state
+      ? <OnlineRace match={match as Match<RaceState>} {...rest} />
+      : <OnlineQuiz match={match as Match<QuizState>} {...rest} />;
   }
 }

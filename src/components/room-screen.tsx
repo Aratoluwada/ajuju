@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getGameByRoomKey } from "@/lib/content/games";
 import { ROOM_OPTIONS } from "@/lib/content/room-options";
+import { LEVELS } from "@/lib/games/levels";
 import MatchBoard from "@/components/online/match-board";
 import { Sheet } from "@/components/ui/account-sheet";
 import { Avatar, Sticker } from "@/components/ui/art";
 import GameTop from "@/components/ui/game-top";
 import Icon from "@/components/ui/icon";
-import { forgetRoom, getRoom, joinRoom, leaveRoom, playMove, setReady, setRoomOption, startRoom, type Room } from "@/lib/rooms";
+import { forgetRoom, getRoom, joinRoom, leaveRoom, playMove, setReady, setRoomLevel, setRoomOption, setRoomRace, startRoom, type Room } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/client";
 
 // Each refresh also tells the room we're still here, so keep both under the
@@ -28,6 +29,21 @@ const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : 
 function isOlder(next: Room, current: Room) {
   if (next.version !== current.version) return next.version < current.version;
   return next.match?.id === current.match?.id && (next.match?.version ?? 0) < (current.match?.version ?? 0);
+}
+
+type RoomChoiceProps = { label: string; value: string; choices: { value: string; label: string }[]; editable: boolean; disabled: boolean; onChange: (value: string) => void };
+
+/** Something the host picks and everyone else can see. */
+function RoomChoice({ label, value, choices, editable, disabled, onChange }: RoomChoiceProps) {
+  if (!editable) return <p className="room-option"><span>{label}</span><strong>{choices.find((choice) => choice.value === value)?.label}</strong></p>;
+  return (
+    <label className="room-option">
+      <span>{label}</span>
+      <select value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
+        {choices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+      </select>
+    </label>
+  );
 }
 
 export default function RoomScreen({ code }: { code: string }) {
@@ -262,7 +278,7 @@ export default function RoomScreen({ code }: { code: string }) {
     <main className={`screen ${match ? "lime" : "yellow"}`}>
       <header className="game-top">
         <button type="button" className="round-button" aria-label="Leave the room" disabled={busy} onClick={leave}><Icon name="back" /></button>
-        <h2>{game?.name}</h2>
+        <h2>{room.pack ?? game?.name}</h2>
         {!match && <Sticker art={game?.sticker ?? "drum"} size={56} tilt={6} />}
       </header>
       {board}
@@ -271,7 +287,7 @@ export default function RoomScreen({ code }: { code: string }) {
           <small>Friends can join with this code</small>
           <strong aria-label={room.code.split("").join(" ")}>{room.code}</strong>
           <button type="button" className="btn" onClick={() => share("link")}>Share link</button>
-          <button type="button" className="text-button" onClick={() => share("code")}><span role="status">{shared || "Copy the code"}</span></button>
+          <button type="button" className="text-button" onClick={() => share("code")}><span aria-live="polite">{shared || "Copy the code"}</span></button>
         </div>
       )}
       {showLobby && (
@@ -288,14 +304,12 @@ export default function RoomScreen({ code }: { code: string }) {
           })}
         </ul>
       )}
+      <div className="room-options">
+        {roomOption && !(room.pack && room.race) && <RoomChoice label={roomOption.label} value={room.option ?? ""} choices={roomOption.choices} editable={Boolean(me?.isHost)} disabled={busy} onChange={(value) => act(() => setRoomOption(code, value))} />}
+        {room.level !== null && <RoomChoice label="Level" value={String(room.level)} choices={LEVELS.map(({ level, name }) => ({ value: String(level), label: name }))} editable={Boolean(me?.isHost)} disabled={busy} onChange={(value) => act(() => setRoomLevel(code, Number(value)))} />}
+        {room.race !== null && <RoomChoice label="Race against time" value={String(room.race)} choices={[{ value: "0", label: "Off" }, { value: "30", label: "30 seconds" }, { value: "60", label: "60 seconds" }]} editable={Boolean(me?.isHost)} disabled={busy} onChange={(value) => act(() => setRoomRace(code, Number(value)))} />}
+      </div>
       <div className="room-actions">
-        {roomOption && (me?.isHost
-          ? <label className="room-option"><span>{roomOption.label}</span>
-            <select value={room.option ?? ""} disabled={busy} onChange={(event) => act(() => setRoomOption(code, event.target.value))}>
-              {roomOption.choices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
-            </select>
-          </label>
-          : <p className="room-option"><span>{roomOption.label}</span><strong>{roomOption.choices.find((choice) => choice.value === room.option)?.label}</strong></p>)}
         {notices}
         <p className="room-hint" role="status">{hint}</p>
         {me?.isHost

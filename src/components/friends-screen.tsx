@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import AccountSheet from "@/components/ui/account-sheet";
 import { Sticker } from "@/components/ui/art";
 import TabScreen from "@/components/ui/tab-screen";
@@ -41,6 +42,7 @@ export default function FriendsScreen() {
           </button>
         ))}
       </div>
+      <Link href="/questions" className="pack-card pink"><span><strong>Your own questions</strong><small>Make a quiz and play it together</small></span><Sticker art="pack" size={60} tilt={6} /></Link>
       {room.needsAccount && <AccountSheet onClose={room.closeAccount} />}
     </TabScreen>
   );

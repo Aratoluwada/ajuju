@@ -29,6 +29,18 @@ export function Clock({ deadlineAt, clockOffset, total }: { deadlineAt: string |
   return <TimeLeft seconds={left} urgentAt={Math.min(10, total / 3)} />;
 }
 
+/** Time since the match began, for games played alone. */
+export function Elapsed({ deadlineAt, clockOffset, total }: { deadlineAt: string | null; clockOffset: number; total: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  if (!deadlineAt) return null;
+  const used = Math.max(0, Math.floor(total - (new Date(deadlineAt).getTime() - (now - clockOffset)) / 1000));
+  return <div className="time-left">{Math.floor(used / 60)}:{String(used % 60).padStart(2, "0")}</div>;
+}
+
 export function PlayTop({ onLeave, steps, children }: { onLeave: () => void; steps?: { total: number; current: number }; children?: React.ReactNode }) {
   return <GameTop onClose={onLeave} label="Leave the match" steps={steps}>{children}</GameTop>;
 }

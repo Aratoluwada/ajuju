@@ -29,7 +29,7 @@ const { FLAG_QUESTIONS, CAPITAL_QUESTIONS } = content("geography");
 const { SIMILAR_FLAGS } = content("countries");
 const { TRIVIA_QUESTIONS } = content("trivia");
 const { FOOTBALL_QUESTIONS } = content("football");
-const { WORD_GUESS_ANSWERS } = content("words");
+const { WORD_LEVELS } = content("words");
 
 const text = (value) => (value == null ? "null" : `'${String(value).replaceAll("'", "''")}'`);
 const array = (values) => (values?.length ? `array[${values.map(text).join(",")}]` : "null");
@@ -38,10 +38,10 @@ const similar = (name) => SIMILAR_FLAGS.filter((pair) => pair.includes(name)).fl
 const rows = [];
 const add = (game, questions, wrongOf, avoidOf = () => []) => {
   for (const q of questions) {
-    rows.push(`(${[text(game), text(q.id), text(q.category), text(q.prompt), text(q.image), text(q.correct), array(wrongOf(q)), array(avoidOf(q)), text(q.fact)].join(",")})`);
+    rows.push(`(${[text(game), text(q.id), text(q.category), text(q.prompt), text(q.image), text(q.correct), array(wrongOf(q)), array(avoidOf(q)), text(q.fact), q.level].join(",")})`);
   }
 };
-// Flags and capitals take wrong answers from the other questions in the same game.
+// Flags and capitals take wrong answers from the other questions in the same game and level.
 add("flag_rush", FLAG_QUESTIONS, () => null, (q) => similar(q.correct));
 add("capital_clash", CAPITAL_QUESTIONS, () => null);
 add("topic_trivia", TRIVIA_QUESTIONS, (q) => q.wrong);
@@ -67,10 +67,13 @@ alter table private.quiz_questions enable row level security;
 alter table private.word_answers enable row level security;
 revoke all on private.quiz_questions, private.word_answers from public, anon, authenticated;
 
+alter table private.quiz_questions add column if not exists level smallint not null default 2 check (level between 1 and 5);
+alter table private.word_answers add column if not exists level smallint not null default 2 check (level between 1 and 5);
+
 delete from private.quiz_questions;
-insert into private.quiz_questions (game, id, category, prompt, image, correct, wrong, avoid, fact) values
+insert into private.quiz_questions (game, id, category, prompt, image, correct, wrong, avoid, fact, level) values
 ${rows.join(",\n")};
 
 delete from private.word_answers;
-insert into private.word_answers (word)
-select unnest(string_to_array('${WORD_GUESS_ANSWERS.join(" ")}', ' '));`);
+insert into private.word_answers (word, level) values
+${[1, 2, 3, 4, 5].map((level) => [...WORD_LEVELS].filter(([, value]) => value === level).map(([word]) => `('${word}',${level})`).join(",")).join(",\n")};`);

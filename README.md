@@ -55,10 +55,14 @@ See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/de
 - **Solo games:** all six Phase 1 games are playable (Memory Match, Tic-Tac-Toe, Rock Paper Scissors, Flag Rush, Capital Clash, Topic Trivia), plus two extras (Word Guess, Football Trivia).
 - **Accounts:** email sign-up, onboarding and guest access are connected to Supabase.
 - **Multiplayer:** all eight games can be played live with friends in rooms (2 to 8 players, 2 for Tic-Tac-Toe).
+- **Levels:** quizzes, Memory Match, Word Guess and the Tic-Tac-Toe computer have five, from very easy to very hard.
+- **Race against time:** every quiz can be played as 10 questions in 30 or 60 seconds, alone or in a room.
+- **Leaderboards:** one per game and one for all games, weekly and all-time. Points come only from `private.award_points` in the database.
+- **Your questions:** members can write, paste or upload quizzes and play them in a room. There is no AI in the app.
 - **Stickers, avatars and question of the day:** saved in the browser for guests and to the profile for members. They are for fun only and never count as points.
 
 ## Game content
 
-Questions live in `src/lib/content/`, separate from the game screens. To add a trivia or football question, add one row with the question, the right answer, three wrong answers and a short fact. Answers are shuffled automatically.
+Questions live in `src/lib/content/`, separate from the game screens. To add a trivia or football question, add one row with a level from 1 to 5, the question, the right answer, three wrong answers and a short fact. Answers are shuffled automatically. Then run `scripts/build-online-content.mjs` to make the migration that updates the database, because online and ranked games read their questions from there.
 
 Flag images come from [flag-icons](https://github.com/lipis/flag-icons) (MIT), brand logos from [Simple Icons](https://simpleicons.org) (CC0) and the Word Guess dictionary from [word-list](https://github.com/sindresorhus/word-list) (MIT). Brand logos remain trademarks of their owners.

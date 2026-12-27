@@ -23,6 +23,10 @@ export default function HomeScreen() {
         <span><strong>Play with friends</strong><small>For 2 to 8 players</small></span>
         <span className="avatar-pile" aria-hidden="true"><Avatar id={1} size={54} /><Avatar id={5} size={54} /></span>
       </Link>
+      <div className="home-pair">
+        <Link href="/leaderboard" className="yellow"><strong>Leaderboard</strong><Sticker art="trophy" size={48} tilt={6} /></Link>
+        <Link href="/questions" className="pink"><strong>Your questions</strong><Sticker art="pack" size={48} tilt={-5} /></Link>
+      </div>
       <h2 className="section-title">Pick a game</h2>
       <div className="game-grid">
         {GAMES.map((game, i) => (

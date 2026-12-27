@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import MemoryFace from "@/components/memory-face";
 import { MEMORY_THEMES } from "@/lib/content/memory-themes";
 import type { MemoryState } from "@/lib/rooms";
-import { Clock, PlayTop, Scores, Standings, type BoardProps } from "./shared";
+import { Clock, Elapsed, PlayTop, Scores, Standings, type BoardProps } from "./shared";
 
 const MISS_SHOWN_MS = 900;
 const movesText = (moves = 0) => `${moves} ${moves === 1 ? "move" : "moves"}`;
@@ -24,7 +24,7 @@ export default function OnlineMemoryMatch({ match, me, clockOffset, onMove, onLe
   }, [missKey]);
 
   const pairs = state.cards / 2;
-  if (state.phase === "finished") {
+  if (state.phase === "finished" && !state.solo) {
     return <Standings match={match} me={me} detail={(id, score) => `${score} of ${pairs} pairs, ${movesText(state.moves[id])}`} />;
   }
 
@@ -36,7 +36,7 @@ export default function OnlineMemoryMatch({ match, me, clockOffset, onMove, onLe
   const waiting = pending.length + (state.board.open === null ? 0 : 1) >= 2;
 
   function flip(card: number) {
-    if (waiting || missShown || isUp(card) || pending.includes(card)) return;
+    if (state.phase === "finished" || waiting || missShown || isUp(card) || pending.includes(card)) return;
     setPending((cards) => [...cards, card]);
     queue.current = queue.current
       .then(async () => { await onMove({ card }); })
@@ -44,9 +44,17 @@ export default function OnlineMemoryMatch({ match, me, clockOffset, onMove, onLe
   }
 
   return <>
-    <PlayTop onLeave={onLeave}><Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={180} /></PlayTop>
-    <Scores match={match} me={me} score={(id) => `${state.scores[id] ?? 0} of ${pairs}`} />
-    <p className="board-note">First to find all {pairs} pairs wins.</p>
+    <PlayTop onLeave={onLeave}>
+      {state.solo
+        ? <Elapsed deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={900} />
+        : <Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={300} />}
+    </PlayTop>
+    {state.solo && state.limit !== null
+      ? <div className="moves" role="status"><strong>{state.limit - (state.moves[me] ?? 0)}</strong> {state.limit - (state.moves[me] ?? 0) === 1 ? "move" : "moves"} left</div>
+      : <>
+        <Scores match={match} me={me} score={(id) => `${state.scores[id] ?? 0} of ${pairs}`} />
+        <p className="board-note">First to find all {pairs} pairs wins.</p>
+      </>}
     <div className={`memory-board pairs-${pairs}`}>
       {Array.from({ length: state.cards }, (_, card) => {
         const up = isUp(card);

@@ -38,7 +38,9 @@ export default function DailyCard() {
     );
   }
 
-  const pick = progress.daily?.day === daily.day ? progress.daily.pick : null;
+  const saved = progress.daily?.day === daily.day ? progress.daily.pick : null;
+  // The question can change if new ones are added on the same day.
+  const pick = saved !== null && daily.options.includes(saved) ? saved : null;
   return <>
     <section className="daily">
       <div className="daily-head">

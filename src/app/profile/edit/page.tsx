@@ -18,7 +18,7 @@ export default async function EditProfilePage() {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("display_name, username, country_code")
+    .select("display_name, username, country_code, leaderboard_visible")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -35,6 +35,7 @@ export default async function EditProfilePage() {
         initialDisplayName={profile.display_name ?? ""}
         initialUsername={profile.username}
         initialCountryCode={profile.country_code?.trim() || "ZZ"}
+        initialOnLeaderboard={profile.leaderboard_visible}
       />
       <DeleteAccount username={profile.username} />
     </main>

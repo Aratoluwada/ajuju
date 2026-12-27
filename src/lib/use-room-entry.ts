@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createRoom, joinRoom, type Room } from "@/lib/rooms";
+import { createPackRoom, createRoom, joinRoom, type Room } from "@/lib/rooms";
 import { usePlayer } from "@/lib/player";
 
 /** Starts or joins a room, and asks guests to make an account first. */
@@ -33,6 +33,7 @@ export function useRoomEntry() {
     needsAccount,
     closeAccount: () => setNeedsAccount(false),
     start: (roomKey: string) => (status === "guest" ? setNeedsAccount(true) : void enter(roomKey, () => createRoom(roomKey))),
+    startPack: (id: string) => (status === "guest" ? setNeedsAccount(true) : void enter(id, () => createPackRoom(id))),
     join: (code: string) => {
       if (code.length !== 6) { setError("Room codes have 6 letters or numbers."); return; }
       // The room page explains accounts to guests and remembers the invite.

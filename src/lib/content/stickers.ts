@@ -1,3 +1,4 @@
+import { GAMES } from "@/lib/content/games";
 import type { GameEvent, Progress } from "@/lib/player";
 
 export type StickerReward = {
@@ -24,7 +25,7 @@ export const STICKERS: StickerReward[] = [
   { id: "sun", art: "sun", name: "Bright spark", how: "get the question of the day right", earned: (event) => event.game === "daily" && event.won },
   { id: "drum", art: "drum", name: "Talking drum", how: "finish a game with friends", earned: (event) => Boolean(event.online) },
   { id: "crown", art: "crown", name: "Champion", how: "win a game with friends", earned: (event) => Boolean(event.online) && event.won },
-  { id: "heart", art: "heart", name: "Ajuju love", how: "play all eight games", earned: (_, progress) => progress.played.length >= 8 },
+  { id: "heart", art: "heart", name: "Ajuju love", how: "play all eight games", earned: (_, progress) => GAMES.every((game) => progress.played.includes(game.id)) },
 ];
 
 export const getSticker = (id: string) => STICKERS.find((sticker) => sticker.id === id);

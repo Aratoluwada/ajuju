@@ -10,14 +10,13 @@ import { useRoomEntry } from "@/lib/use-room-entry";
 
 /** A game's front page: what it is, and who to play it with. */
 export default function GameCover({ game }: { game: CatalogueGame }) {
-  const { avatar, progress } = usePlayer();
+  const { avatar } = usePlayer();
   const room = useRoomEntry();
-  const best = progress.best[game.id];
 
   return (
     <main className={`screen cover ${game.tone}`}>
       <div className="cover-top">
-        <GameTop href="/" label="Back to games" />
+        <GameTop href="/" label="Back to games"><Link href={`/leaderboard?game=${game.id}`} className="pill-button">Leaderboard</Link></GameTop>
         <Sticker art={game.sticker} size={260} tilt={-6} />
       </div>
       <div className="cover-body">
@@ -26,7 +25,7 @@ export default function GameCover({ game }: { game: CatalogueGame }) {
         <div className="ways">
           {game.modes.map(({ mode, title, note }) => (
             <Link key={mode} href={`/play/${game.id}?mode=${mode}`} className="way">
-              <span><strong>{title}</strong><small>{mode === "solo" && best !== undefined ? `Your best is ${best} out of 10` : note}</small></span>
+              <span><strong>{title}</strong><small>{note}</small></span>
               <Avatar id={avatar} size={62} />
             </Link>
           ))}
