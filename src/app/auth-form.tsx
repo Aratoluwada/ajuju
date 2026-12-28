@@ -3,14 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { AgeGroup } from "@/components/age-gate";
 import FormTop from "@/components/ui/form-top";
 import { pathAfterLogin } from "@/lib/rooms";
+import { POLICIES_READY, POLICIES_UPDATED } from "@/lib/site";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthMode = "login" | "signup";
 type AuthNotice = "confirmation" | "reset" | "reset-failed" | "deleted" | undefined;
 
-export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: AuthNotice }) {
+export default function AuthForm({ mode, notice, ageGroup }: { mode: AuthMode; notice?: AuthNotice; ageGroup?: AgeGroup }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,6 +50,8 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
+            // A record of what they told us. The birthday itself is never sent.
+            data: { age_group: ageGroup, ...(ageGroup === "13-17" && { guardian_agreed: true }), ...(POLICIES_READY && { agreed_to: POLICIES_UPDATED }) },
           },
         });
         if (authError) throw authError;
@@ -121,6 +125,7 @@ export default function AuthForm({ mode, notice }: { mode: AuthMode; notice?: Au
         {error && <p className="error" role="alert">{error}</p>}
         {hasAccount && <p className="notice" role="alert">This email already has an account, so there&apos;s nothing to confirm. <Link href="/login" className="text-link">Log in</Link> or <Link href="/forgot-password" className="text-link">choose a new password</Link>.</p>}
         {message && <p className="notice" role="status">{message}</p>}
+        {isSignup && POLICIES_READY && <small>By continuing, you agree to our <Link href="/terms" className="text-link">terms</Link> and <Link href="/privacy" className="text-link">privacy policy</Link>.</small>}
         <button className="btn" type="submit" disabled={busy}>{busy ? "One moment" : isSignup ? "Continue" : "Log in"}</button>
       </form>
       {needsConfirmation && <button className="btn soft" type="button" onClick={resendConfirmation} disabled={resending || !email.trim()}>{resending ? "Sending" : "Send the email again"}</button>}

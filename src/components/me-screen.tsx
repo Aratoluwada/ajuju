@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/ui/art";
 import TabScreen from "@/components/ui/tab-screen";
 import { COUNTRY_OPTIONS } from "@/lib/content/country-options";
+import { isAdmin } from "@/lib/admin";
 import { usePlayer } from "@/lib/player";
+import { POLICIES_READY } from "@/lib/site";
 import { createClient } from "@/lib/supabase/client";
 
 export default function MeScreen() {
@@ -15,6 +17,11 @@ export default function MeScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const countryName = country && country !== "ZZ" ? COUNTRY_OPTIONS.find((item) => item.code === country)?.name : undefined;
+
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (status === "member") isAdmin().then(setAdmin, () => undefined);
+  }, [status]);
 
   async function logOut() {
     setBusy(true);
@@ -57,8 +64,10 @@ export default function MeScreen() {
         {status === "member" && <>
           <Link href="/profile/edit">Nickname and country<small>{name}</small></Link>
           <Link href="/reset-password">Change password</Link>
+          {admin && <Link href="/admin">Admin</Link>}
           <button type="button" disabled={busy} onClick={logOut}>{busy ? "Logging out" : "Log out"}</button>
         </>}
+        {POLICIES_READY && <><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms</Link></>}
       </nav>
       {error && <p className="error" role="alert">{error}</p>}
     </TabScreen>

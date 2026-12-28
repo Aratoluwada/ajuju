@@ -11,6 +11,7 @@ import { Sheet } from "@/components/ui/account-sheet";
 import { Avatar, Sticker } from "@/components/ui/art";
 import GameTop from "@/components/ui/game-top";
 import Icon from "@/components/ui/icon";
+import ReportSheet, { type Reportable } from "@/components/ui/report-sheet";
 import { forgetRoom, getRoom, joinRoom, leaveRoom, playMove, setReady, setRoomLevel, setRoomOption, setRoomRace, startRoom, type Room } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/client";
 
@@ -57,6 +58,7 @@ export default function RoomScreen({ code }: { code: string }) {
   const [error, setError] = useState("");
   const [shared, setShared] = useState("");
   const [clockOffset, setClockOffset] = useState(0);
+  const [reporting, setReporting] = useState<Reportable | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const leaving = useRef(false);
 
@@ -297,7 +299,9 @@ export default function RoomScreen({ code }: { code: string }) {
             return (
               <li key={member.userId}>
                 <Avatar id={member.avatar} size={room.members.length > 4 ? 76 : 100} className={`ring ${member.isAway ? "dim" : ""}`} />
-                <strong>{member.displayName}{member.userId === room.me ? " (you)" : ""}</strong>
+                {member.userId === room.me
+                  ? <strong>{member.displayName} (you)</strong>
+                  : <button type="button" className="player-name" aria-label={`${member.displayName}, more options`} onClick={() => setReporting({ id: member.userId, name: member.displayName, avatar: member.avatar })}><strong>{member.displayName}</strong></button>}
                 <small className={state.toLowerCase().replace(" ", "-")}>{state}</small>
               </li>
             );
@@ -309,6 +313,7 @@ export default function RoomScreen({ code }: { code: string }) {
         {room.level !== null && <RoomChoice label="Level" value={String(room.level)} choices={LEVELS.map(({ level, name }) => ({ value: String(level), label: name }))} editable={Boolean(me?.isHost)} disabled={busy} onChange={(value) => act(() => setRoomLevel(code, Number(value)))} />}
         {room.race !== null && <RoomChoice label="Race against time" value={String(room.race)} choices={[{ value: "0", label: "Off" }, { value: "30", label: "30 seconds" }, { value: "60", label: "60 seconds" }]} editable={Boolean(me?.isHost)} disabled={busy} onChange={(value) => act(() => setRoomRace(code, Number(value)))} />}
       </div>
+      {reporting && <ReportSheet key={reporting.id} player={reporting} onClose={() => setReporting(null)} />}
       <div className="room-actions">
         {notices}
         <p className="room-hint" role="status">{hint}</p>

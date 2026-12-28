@@ -1,8 +1,15 @@
 "use client";
 
+import { useEffect } from "react";
 import MessageScreen from "@/components/ui/message-screen";
+import { reportError } from "@/lib/report-error";
 
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    // Errors with a digest came from the server, which has logged them already.
+    if (!error.digest) reportError(error);
+  }, [error]);
+
   return (
     <MessageScreen art="tic" title="Something went wrong">
       <p>It&apos;s not your fault. Try again, and if it keeps happening, come back in a few minutes.</p>

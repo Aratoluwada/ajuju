@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 
 export type Period = "week" | "all";
 export type Leaderboard = {
-  rows: { place: number; name: string; avatar: number; points: number; isMe: boolean }[];
+  rows: { /** Null for guests. */ id: string | null; place: number; name: string; avatar: number; points: number; isMe: boolean }[];
   /** Null until this player has points, or if they've chosen not to be shown. */
   me: { place: number; points: number } | null;
   players: number;

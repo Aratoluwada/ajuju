@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sticker } from "@/components/ui/art";
 import Logo from "@/components/ui/logo";
+import { POLICIES_READY } from "@/lib/site";
 
 export const metadata: Metadata = { title: { absolute: "Ajuju: quick games for you and your people" } };
 
@@ -27,6 +28,7 @@ export default function WelcomePage() {
         {/* A plain link on purpose: next/link preloads this route, which would turn every visitor into a guest. */}
         <a href="/guest-access" className="btn white">Play as a guest</a>
         <p className="form-switch">Been here before? <Link href="/login">Log in</Link></p>
+        {POLICIES_READY && <p className="legal-links"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></p>}
       </div>
     </main>
   );

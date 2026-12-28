@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sheet } from "@/components/ui/account-sheet";
 import { Avatar, Sticker } from "@/components/ui/art";
+import ReportSheet, { type Reportable } from "@/components/ui/report-sheet";
 import TabScreen from "@/components/ui/tab-screen";
 import { GAMES, getGame } from "@/lib/content/games";
 import { getLeaderboard, type Leaderboard, type Period } from "@/lib/leaderboard";
@@ -18,6 +19,7 @@ export default function LeaderboardScreen({ startGame }: { startGame: string | n
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; board: Leaderboard | null } | null>(null);
   const [help, setHelp] = useState(false);
+  const [reporting, setReporting] = useState<Reportable | null>(null);
 
   const game = gameId ? getGame(gameId) : undefined;
   const roomKey = game?.roomKey ?? null;
@@ -80,7 +82,7 @@ export default function LeaderboardScreen({ startGame }: { startGame: string | n
           {top.map((row, i) => (
             <li key={i} className={`spot-${i + 1}`}>
               <div>{i === 0 && <Sticker art="crown" size={64} tilt={-4} />}<Avatar id={row.avatar} size={i === 0 ? 92 : 72} className="ring" /></div>
-              <strong>{row.isMe ? "You" : row.name}</strong>
+              <Name row={row} onTap={setReporting} />
               <span>{row.points.toLocaleString("en")}</span>
               <b>{row.place}</b>
             </li>
@@ -92,7 +94,7 @@ export default function LeaderboardScreen({ startGame }: { startGame: string | n
               <li key={i} className={row.isMe ? "is-me" : ""}>
                 <b>{row.place}</b>
                 <Avatar id={row.avatar} size={44} />
-                <strong>{row.isMe ? "You" : row.name}</strong>
+                <Name row={row} onTap={setReporting} />
                 <span>{row.points.toLocaleString("en")}</span>
               </li>
             ))}
@@ -112,6 +114,7 @@ export default function LeaderboardScreen({ startGame }: { startGame: string | n
         </div>
       )}
 
+      {reporting && <ReportSheet key={reporting.id} player={reporting} onClose={() => setReporting(null)} />}
       {help && (
         <Sheet label="How points work" onClose={() => setHelp(false)}>
           <Sticker art="trophy" size={96} tilt={-6} />
@@ -128,4 +131,11 @@ export default function LeaderboardScreen({ startGame }: { startGame: string | n
       )}
     </TabScreen>
   );
+}
+
+/** Members can tap another player to report them. */
+function Name({ row, onTap }: { row: Leaderboard["rows"][number]; onTap: (player: Reportable) => void }) {
+  const { id, name, avatar } = row;
+  if (row.isMe || !id) return <strong>{row.isMe ? "You" : name}</strong>;
+  return <button type="button" className="player-name" aria-label={`${name}, more options`} onClick={() => onTap({ id, name, avatar })}><strong>{name}</strong></button>;
 }

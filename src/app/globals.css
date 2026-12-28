@@ -548,6 +548,30 @@ p { text-wrap: pretty; }
 .form .switch { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .form .switch input { flex: none; width: 28px; height: 28px; accent-color: var(--ink); }
 
+/* Reports and the admin page */
+.player-name { max-width: 100%; min-width: 0; }
+.player-name strong { display: block; }
+.standings .player-name { flex: 1; align-self: stretch; }
+.room-players .player-name { order: 3; min-height: 32px; }
+.top-three .player-name { min-height: 44px; }
+.stats.flat { margin-top: 0; }
+.stats.flat dt { font-size: 13px; text-align: center; }
+.admin-list { display: grid; gap: 10px; }
+.admin-list li { display: grid; gap: 12px; padding: 18px; border-radius: 28px; background: var(--grey); overflow-wrap: anywhere; }
+.admin-list li > div:first-child { display: flex; align-items: center; gap: 12px; }
+.admin-list small { display: block; color: var(--muted); }
+.admin-list .btn { min-height: 48px; font-size: 16px; }
+.admin-list .admin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Privacy policy and terms */
+.legal { gap: 12px; }
+.legal h2 { margin-top: 14px; font-size: 21px; font-weight: 600; }
+.legal ul { display: grid; gap: 8px; padding-left: 20px; list-style: disc; }
+.legal a:not(.round-button) { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal .short { padding: 18px 20px; border-radius: 28px; background: var(--lime); }
+.legal-links { display: flex; justify-content: center; gap: 24px; margin-top: -8px; font-size: 14px; }
+.legal-links a { padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px; }
+
 /* Small phones */
 @media (max-width: 359px) {
   .game-tile { height: 148px; }

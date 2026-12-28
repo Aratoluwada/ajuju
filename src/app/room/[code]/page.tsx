@@ -7,6 +7,7 @@ import { getPlayerState } from "@/lib/supabase/guard";
 export const metadata: Metadata = {
   title: "Join my room",
   description: "You've been invited to play on Ajuju.",
+  openGraph: { type: "website", siteName: "Ajuju", title: "Join my room on Ajuju", description: "Tap to play with me. It's free." },
   robots: { index: false },
 };
 

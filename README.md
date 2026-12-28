@@ -61,6 +61,14 @@ See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/de
 - **Your questions:** members can write, paste or upload quizzes and play them in a room. There is no AI in the app.
 - **Stickers, avatars and question of the day:** saved in the browser for guests and to the profile for members. They are for fun only and never count as points.
 
+## Safety and running the app
+
+- Sign-up asks for a month and year of birth, which is never saved. Under-13s play as guests, and 13 to 17s confirm that a parent or guardian agreed.
+- Members can report a player from a leaderboard or a room. A nickname reported by three different players is hidden until an admin checks it.
+- `/admin` shows reports and app errors. It answers "not found" to everyone who isn't listed in `private.admins`. Add someone in the Supabase SQL editor: `insert into private.admins select id from auth.users where email = '...'`.
+- Crashes in the browser and on the server are saved by `log_error`, without names, emails, room codes or ids.
+- `/privacy` and `/terms` stay hidden until `CONTACT_EMAIL` in `src/lib/site.ts` is filled in.
+
 ## Game content
 
 Questions live in `src/lib/content/`, separate from the game screens. To add a trivia or football question, add one row with a level from 1 to 5, the question, the right answer, three wrong answers and a short fact. Answers are shuffled automatically. Then run `scripts/build-online-content.mjs` to make the migration that updates the database, because online and ranked games read their questions from there.
