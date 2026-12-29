@@ -572,6 +572,57 @@ p { text-wrap: pretty; }
 .legal-links { display: flex; justify-content: center; gap: 24px; margin-top: -8px; font-size: 14px; }
 .legal-links a { padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px; }
 
+/* Tournaments */
+.tournament-card { width: 100%; min-height: 112px; background: var(--ink); color: #fff; }
+.tournament-card small { display: block; margin-top: 4px; line-height: 1.35; }
+.way.small { min-height: 80px; background: var(--grey); }
+.tournament-form { display: grid; gap: 22px; }
+.tournament-form .form label, .tournament-form legend { margin: 0; padding: 0; font-size: 18px; font-weight: 600; }
+.tournament-form .form input { background: #fff; }
+.tournament-form legend { margin-bottom: 10px; }
+.tournament-form .room-option { background: rgba(255, 255, 255, .72); }
+.tournament-form .room-option select { max-width: 60%; text-overflow: ellipsis; }
+.pick-game > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pick-game button { display: grid; justify-items: center; align-content: space-between; gap: 8px; min-height: 108px; padding: 14px 4px 12px; border-radius: 26px; background: rgba(255, 255, 255, .72); font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; }
+.pick-format { display: grid; gap: 8px; }
+.pick-format button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 88px; padding: 14px 18px 14px 22px; border-radius: 30px; background: rgba(255, 255, 255, .72); }
+.pick-format strong { display: block; font-size: 18px; }
+.pick-format small { display: block; font-size: 14px; line-height: 1.35; }
+.pick-format button:disabled { opacity: .6; }
+.pick-game [aria-pressed="true"], .pick-format [aria-pressed="true"] { background: var(--ink); color: #fff; }
+.form-note { margin-top: 10px; font-size: 15px; }
+.room-option + .form-note { margin-top: -10px; }
+.screen.tournament { padding-bottom: calc(24px + var(--safe-bottom)); }
+.tournament header { display: grid; gap: 6px; }
+.tournament header h1 { overflow-wrap: anywhere; }
+.next-match { display: grid; justify-items: center; gap: 10px; padding: 22px 20px; border-radius: 36px; background: #fff; text-align: center; }
+.next-match h2 { font-size: 26px; overflow-wrap: anywhere; }
+.next-match .btn { margin-top: 6px; }
+.next-match small { font-size: 14px; }
+.next-faces { display: flex; align-items: center; gap: 18px; margin-block: 8px; font-size: 18px; font-weight: 600; }
+.next-faces .avatar.ring { box-shadow: none; }
+.next-faces .avatar.done { box-shadow: 0 0 0 5px var(--green-strong); }
+.invite { display: grid; gap: 12px; padding: 12px 12px 8px; border-radius: 36px; background: #fff; text-align: center; }
+.invite img { width: 100%; height: auto; border-radius: 26px; background: var(--grey); }
+.invite > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; }
+.tournament section > .section-title { margin: 8px 0 12px; }
+.tournament .standings span { font-weight: 500; }
+.tournament .standings b { min-width: 22px; }
+.tournament .standings .away { opacity: .6; }
+.tournament.lime .my-place, .tournament .my-place { background: #fff; }
+.tournament-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
+.tournament .room-actions { margin-top: auto; }
+.bracket ul { display: grid; gap: 10px; }
+.bracket li { display: grid; gap: 4px; padding: 10px; border-radius: 30px; background: rgba(255, 255, 255, .6); }
+.bracket li.is-mine { background: #fff; }
+.bracket li > div { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 16px 6px 8px; border-radius: 24px; }
+.bracket .through { background: var(--lime); }
+.lime .bracket .through { background: var(--yellow); }
+.bracket .out { opacity: .6; }
+.bracket strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bracket small { padding: 0 10px 4px; font-size: 14px; }
+.scores .more { justify-content: center; }
+
 /* Small phones */
 @media (max-width: 359px) {
   .game-tile { height: 148px; }

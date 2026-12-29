@@ -54,9 +54,10 @@ export function Scores({ match, me, done, score }: {
   score?: (id: string) => string;
 }) {
   const { players, left, scores } = match.state;
+  const shown = crowded(players, me, (id) => scores[id] ?? 0);
   return (
     <ul className="scores">
-      {players.map((id) => {
+      {shown.map((id) => {
         const gone = left.includes(id);
         const ready = !gone && done?.(id);
         return (
@@ -66,8 +67,16 @@ export function Scores({ match, me, done, score }: {
           </li>
         );
       })}
+      {shown.length < players.length && <li className="more"><span><strong>{players.length} playing</strong><small>{done ? `${players.filter(done).length} done` : `${left.length} left`}</small></span></li>}
     </ul>
   );
+}
+
+/** With more than 8 players, only the leaders and you are shown. */
+export function crowded(players: string[], me: string, score: (id: string) => number, most = 4) {
+  if (players.length <= 8) return players;
+  const leaders = players.filter((id) => id !== me).sort((a, b) => score(b) - score(a)).slice(0, most);
+  return players.includes(me) ? [me, ...leaders] : leaders;
 }
 
 /** The final placings, shown when a match ends. */
@@ -78,14 +87,16 @@ export function Standings({ match, me, detail }: { match: Match<GroupState>; me:
   const firsts = standings.filter((row) => row.place === 1);
   const winners = firsts.map((row) => nameIn(match, row.userId, me));
   const stayed = players.length - left.length;
+  const few = winners.length <= 3;
   const title = tied ? "It's a draw!"
     : mine?.place === 1 ? (winners.length > 1 ? "You share the win!" : "You win!")
+    : !few ? `${winners.length} players share the win!`
     : `${new Intl.ListFormat("en").format(winners)} ${winners.length > 1 ? "win" : "wins"}!`;
   const note = reason === "left" && stayed < 2 ? "Everyone else left the match." : reason === "timeout" ? "Time ran out." : null;
   return <>
     <Winner avatars={(tied ? [] : firsts).slice(0, 3).map((row) => avatarIn(match, row.userId))} title={title} note={note} />
     <ol className="standings">
-      {standings.map((row) => (
+      {standings.filter((row, i) => i < 10 || row.userId === me).map((row) => (
         <li key={row.userId} className={row.userId === me ? "is-me" : ""}>
           <b>{row.place}</b>
           <Avatar id={avatarIn(match, row.userId)} size={44} />

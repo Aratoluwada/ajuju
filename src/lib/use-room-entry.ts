@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPackRoom, createRoom, joinRoom, type Room } from "@/lib/rooms";
 import { usePlayer } from "@/lib/player";
+import { getCard } from "@/lib/tournaments";
 
 /** Starts or joins a room, and asks guests to make an account first. */
 export function useRoomEntry() {
@@ -34,8 +35,13 @@ export function useRoomEntry() {
     closeAccount: () => setNeedsAccount(false),
     start: (roomKey: string) => (status === "guest" ? setNeedsAccount(true) : void enter(roomKey, () => createRoom(roomKey))),
     startPack: (id: string) => (status === "guest" ? setNeedsAccount(true) : void enter(id, () => createPackRoom(id))),
-    join: (code: string) => {
-      if (code.length !== 6) { setError("Room codes have 6 letters or numbers."); return; }
+    askForAccount: () => setNeedsAccount(true),
+    join: async (code: string) => {
+      if (code.length !== 6) { setError("Codes have 6 letters or numbers."); return; }
+      setBusy("join");
+      setError("");
+      // The same box takes codes for rooms and for tournaments.
+      if (await getCard(code).catch(() => null)) { router.push(`/t/${code}`); return; }
       // The room page explains accounts to guests and remembers the invite.
       if (status === "guest") router.push(`/room/${code}`);
       else void enter("join", () => joinRoom(code));

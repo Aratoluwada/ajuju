@@ -15,7 +15,7 @@ function resultText({ state }: Match<TicTacToeState>, me: string, rival: string)
     return won ? { title: "You win!", note: `${rival} ran out of time.` } : { title: "Time's up!", note: `You ran out of time, so ${rival} wins.` };
   }
   if (state.reason === "left") return { title: "You win!", note: `${rival} left the match.` };
-  return won ? { title: "You win!", note: "Three in a row." } : { title: `${rival} wins!`, note: "Go again and get your own back." };
+  return won ? { title: "You win!", note: "Three in a row." } : { title: `${rival} wins!`, note: "They got three in a row." };
 }
 
 export default function OnlineTicTacToe({ match, me, members, clockOffset, onMove, onLeave }: Props) {

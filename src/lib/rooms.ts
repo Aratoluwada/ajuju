@@ -185,12 +185,12 @@ export async function joinRoom(code: string): Promise<Room> {
 
 export const cleanCode = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 
-// Remembers the room a player was invited to while they log in or sign up.
+// Remembers the room or tournament a player was invited to while they log in or sign up.
 const PENDING_KEY = "ajuju-pending-room";
 const PENDING_FOR_MS = 60 * 60 * 1000;
 
-export function rememberRoom(code: string) {
-  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ code, at: Date.now() })); } catch { /* optional */ }
+export function rememberRoom(code: string, tournament = false) {
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ code, tournament, at: Date.now() })); } catch { /* optional */ }
 }
 
 export function forgetRoom() {
@@ -200,9 +200,9 @@ export function forgetRoom() {
 /** Where to go after logging in: the invited room if there is one, otherwise home. */
 export function pathAfterLogin() {
   try {
-    const saved = JSON.parse(localStorage.getItem(PENDING_KEY) ?? "null") as { code?: string; at?: number } | null;
+    const saved = JSON.parse(localStorage.getItem(PENDING_KEY) ?? "null") as { code?: string; tournament?: boolean; at?: number } | null;
     if (saved?.code && cleanCode(saved.code) === saved.code && Date.now() - (saved.at ?? 0) < PENDING_FOR_MS) {
-      return `/room/${saved.code}`;
+      return `/${saved.tournament ? "t" : "room"}/${saved.code}`;
     }
   } catch { /* fall through */ }
   return "/";

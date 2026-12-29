@@ -61,6 +61,16 @@ See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/de
 - **Your questions:** members can write, paste or upload quizzes and play them in a room. There is no AI in the app.
 - **Stickers, avatars and question of the day:** saved in the browser for guests and to the profile for members. They are for fun only and never count as points.
 
+## Tournaments
+
+A host makes a tournament at `/tournaments/new` and shares `/t/CODE`. The link preview is a picture drawn by `/t/CODE/card`.
+
+- **Live together:** up to 50 people play one game when the host presses start.
+- **Play anytime:** up to 200 people get the same questions, in a different order, and one try each. The best score wins when time runs out.
+- **Knockout:** up to 64 people play in pairs. A game starts when both have tapped ready. If only one shows up before the round ends, they go through. Three draws are settled by a coin.
+
+Games are played in ordinary rooms, so answers, clocks and points follow the same rules. A host who wrote the questions can't play their own quiz. Everything is in `supabase/migrations/20261229120000_tournaments.sql`.
+
 ## Safety and running the app
 
 - Sign-up asks for a month and year of birth, which is never saved. Under-13s play as guests, and 13 to 17s confirm that a parent or guardian agreed.

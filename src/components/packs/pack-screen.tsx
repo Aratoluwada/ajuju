@@ -54,6 +54,10 @@ export default function PackScreen({ id }: { id: string }) {
             <span><strong>Practise alone</strong><small>No clock, good for studying</small></span>
             <Avatar id={avatar} size={62} />
           </Link>
+          <Link href={`/tournaments/new?quiz=${id}`} className="way small">
+            <span><strong>Tournament</strong><small>For your whole group chat</small></span>
+            <Sticker art="trophy" size={54} tilt={6} />
+          </Link>
         </div>
         {(room.error || error) && <p className="error" role="alert">{room.error || error}</p>}
         <nav className="me-links" aria-label="This quiz">

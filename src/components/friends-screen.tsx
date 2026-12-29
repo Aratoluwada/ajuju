@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import MyTournaments from "@/components/tournament/my-tournaments";
 import Link from "next/link";
 import AccountSheet from "@/components/ui/account-sheet";
 import { Sticker } from "@/components/ui/art";
@@ -30,10 +31,12 @@ export default function FriendsScreen() {
           <div aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <span key={i} className={i === Math.min(code.length, 5) ? "next" : ""}>{code[i] ?? ""}</span>)}</div>
         </div>
         <p id="room-code-error" className="error" role="alert">{room.error}</p>
-        <button type="submit" className="btn" disabled={room.busy !== null}>{room.busy === "join" ? "Joining" : "Join room"}</button>
+        <button type="submit" className="btn" disabled={room.busy !== null}>{room.busy === "join" ? "Joining" : "Join"}</button>
       </form>
+      <h2 className="section-title">Play with a whole group</h2>
+      <MyTournaments />
       <h2 className="section-title">Or start a room</h2>
-      <p className="section-note">Pick a game, then send the link to your people.</p>
+      <p className="section-note">For 2 to 8 friends. Pick a game, then send the link.</p>
       <div className="start-grid">
         {GAMES.map((game, i) => (
           <button key={game.id} type="button" className={`start-tile ${game.tone}`} disabled={room.busy !== null} aria-busy={room.busy === game.roomKey} onClick={() => room.start(game.roomKey)}>

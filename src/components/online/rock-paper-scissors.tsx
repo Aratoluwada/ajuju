@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { RpsState } from "@/lib/rooms";
 import { Sticker } from "@/components/ui/art";
-import { Clock, PlayTop, Scores, Standings, nameIn, type BoardProps } from "./shared";
+import { Clock, PlayTop, Scores, Standings, crowded, nameIn, type BoardProps } from "./shared";
 
 const PICKS = [
   { id: "rock", name: "Rock" },
@@ -46,7 +46,7 @@ export default function OnlineRockPaperScissors({ match, me, clockOffset, onMove
     <div className="board-title" role="status"><h1>{title}</h1><p>{note}</p></div>
     {revealed ? (
       <ul className="reveal">
-        {state.players.filter((id) => !state.left.includes(id)).map((id) => {
+        {crowded(state.players.filter((id) => !state.left.includes(id)), me, (id) => state.gains?.[id] ?? 0, 5).map((id) => {
           const pick = PICKS.find((item) => item.id === state.picks?.[id]);
           const points = state.gains?.[id] ?? 0;
           return (

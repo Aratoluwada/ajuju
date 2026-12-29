@@ -45,6 +45,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Your nickname, avatar and points can appear on leaderboards, which anyone can open. You can turn this off in Me, under Nickname and country.</li>
         <li>People in the same room see your nickname, avatar and answers.</li>
+        <li>People in a tournament see your nickname, avatar and score. Anyone with its link can see its name and who is hosting it.</li>
         <li>People who play your quiz see its questions.</li>
         <li>Nobody else sees your email address or username.</li>
       </ul>

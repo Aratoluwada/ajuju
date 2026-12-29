@@ -8,13 +8,14 @@ import { Clock, PlayTop, Scores, Standings, avatarIn, nameIn, type BoardProps } 
 export default function OnlineQuiz({ match, me, clockOffset, onMove, onLeave }: BoardProps<QuizState>) {
   const { state } = match;
   const [pending, setPending] = useState<{ round: number; choice: number } | null>(null);
+  const [moving, setMoving] = useState(false);
 
-  if (state.phase === "finished") {
+  if (state.phase === "finished" && !state.solo) {
     return <Standings match={match} me={me} detail={(_, score) => `${score} out of ${state.rounds}`} />;
   }
 
   const { question } = state;
-  const revealed = state.phase === "reveal";
+  const revealed = state.phase !== "question";
   const picked = state.myPick ?? (pending?.round === state.round ? pending.choice : null);
   const correct = revealed && picked === state.answer;
 
@@ -25,11 +26,17 @@ export default function OnlineQuiz({ match, me, clockOffset, onMove, onLeave }: 
     finally { setPending(null); }
   }
 
+  async function next() {
+    setMoving(true);
+    try { await onMove({ round: state.round, next: true }); }
+    finally { setMoving(false); }
+  }
+
   return <>
     <PlayTop onLeave={onLeave} steps={{ total: state.rounds, current: state.round }}>
       {!revealed && <Clock key={state.round} deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={state.seconds ?? 15} />}
     </PlayTop>
-    <Scores match={match} me={me} done={(id) => !revealed && state.answered.includes(id)} />
+    {!state.solo && <Scores match={match} me={me} done={(id) => !revealed && state.answered.includes(id)} />}
     {/* eslint-disable-next-line @next/next/no-img-element -- small local SVG */}
     {question.image && <div className="flag-stage small"><img key={state.round} className="flag" src={question.image} alt="" width={208} height={156} /></div>}
     <h1 className="question">{question.prompt}</h1>
@@ -40,7 +47,7 @@ export default function OnlineQuiz({ match, me, clockOffset, onMove, onLeave }: 
         return (
           <button key={option} type="button" className={`answer ${look}`} disabled={revealed || picked !== null} aria-pressed={picked === i} onClick={() => choose(i)}>
             <span>{option}</span>
-            {pickers.length > 0 && <span className="avatar-pile">{pickers.map((id) => <Avatar key={id} id={avatarIn(match, id)} size={32} label={nameIn(match, id, me)} />)}</span>}
+            {pickers.length > 5 ? <small>{pickers.length} picked this</small> : pickers.length > 0 && !state.solo && <span className="avatar-pile">{pickers.map((id) => <Avatar key={id} id={avatarIn(match, id)} size={32} label={nameIn(match, id, me)} />)}</span>}
           </button>
         );
       })}
@@ -48,7 +55,8 @@ export default function OnlineQuiz({ match, me, clockOffset, onMove, onLeave }: 
     <div className="after-answer" role="status">
       {revealed
         ? <p><strong>{correct ? "Yes!" : picked === null ? "Time's up." : "Not this time."}</strong> {state.fact}</p>
-        : <p>{picked === null ? question.category : "Locked in. Waiting for the others."}</p>}
+        : <p>{picked === null ? question.category : state.solo ? "Checking your answer." : "Locked in. Waiting for the others."}</p>}
     </div>
+    {state.solo && revealed && <button type="button" className="btn" disabled={moving} onClick={next}>{state.round + 1 < state.rounds ? "Next question" : "See my score"}</button>}
   </>;
 }

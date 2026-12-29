@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { WordGrid, WordKeyboard, useWordCheck, useWordKeys } from "@/components/word-board";
 import type { WordState } from "@/lib/rooms";
 import { Avatar } from "@/components/ui/art";
-import { Clock, PlayTop, Standings, avatarIn, nameIn, type BoardProps } from "./shared";
+import { Clock, PlayTop, Standings, avatarIn, crowded, nameIn, type BoardProps } from "./shared";
 
 export default function OnlineWordGuess({ match, me, clockOffset, onMove, onLeave }: BoardProps<WordState>) {
   const { state } = match;
@@ -46,7 +46,7 @@ export default function OnlineWordGuess({ match, me, clockOffset, onMove, onLeav
     <div className="word-screen">
       <PlayTop onLeave={onLeave}>{!state.solo && <Clock deadlineAt={match.deadlineAt} clockOffset={clockOffset} total={240} />}</PlayTop>
       {!state.solo && <ul className="rivals">
-        {state.players.filter((id) => id !== me).map((id) => {
+        {crowded(state.players, me, (id) => state.scores[id] ?? 0, 6).filter((id) => id !== me).map((id) => {
           const rows = state.rivals[id] ?? [];
           const got = (state.scores[id] ?? 0) > 0;
           return (

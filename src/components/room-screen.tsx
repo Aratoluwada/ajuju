@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getGameByRoomKey } from "@/lib/content/games";
@@ -12,25 +12,8 @@ import { Avatar, Sticker } from "@/components/ui/art";
 import GameTop from "@/components/ui/game-top";
 import Icon from "@/components/ui/icon";
 import ReportSheet, { type Reportable } from "@/components/ui/report-sheet";
-import { forgetRoom, getRoom, joinRoom, leaveRoom, playMove, setReady, setRoomLevel, setRoomOption, setRoomRace, startRoom, type Room } from "@/lib/rooms";
-import { createClient } from "@/lib/supabase/client";
-
-// Each refresh also tells the room we're still here, so keep both under the
-// 45 seconds after which a player shows as away.
-const REFRESH_LIVE_MS = 20_000;
-const REFRESH_FALLBACK_MS = 4_000;
-const REFRESH_FALLBACK_PLAYING_MS = 2_000;
-// The server waits 2 extra seconds before a turn or question ends, but moves on
-// from a revealed answer straight away.
-const AFTER_DEADLINE_MS = 2_200;
-const AFTER_REVEAL_MS = 150;
-
-const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
-
-function isOlder(next: Room, current: Room) {
-  if (next.version !== current.version) return next.version < current.version;
-  return next.match?.id === current.match?.id && (next.match?.version ?? 0) < (current.match?.version ?? 0);
-}
+import { forgetRoom, joinRoom, playMove, setReady, setRoomLevel, setRoomOption, setRoomRace, startRoom } from "@/lib/rooms";
+import { useRoom } from "@/lib/use-room";
 
 type RoomChoiceProps = { label: string; value: string; choices: { value: string; label: string }[]; editable: boolean; disabled: boolean; onChange: (value: string) => void };
 
@@ -49,116 +32,17 @@ function RoomChoice({ label, value, choices, editable, disabled, onChange }: Roo
 
 export default function RoomScreen({ code }: { code: string }) {
   const router = useRouter();
-  const [room, setRoom] = useState<Room | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [wasMember, setWasMember] = useState(false);
-  const [live, setLive] = useState(false);
-  const [offline, setOffline] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { room, loaded, wasMember, open, playing, offline, busy, error, setError, clockOffset, refresh, act, leave: leaveNow } = useRoom(code);
   const [shared, setShared] = useState("");
-  const [clockOffset, setClockOffset] = useState(0);
   const [reporting, setReporting] = useState<Reportable | null>(null);
-  const [confirmLeave, setConfirmLeave] = useState(false);
-  const leaving = useRef(false);
-
-  const accept = useCallback((next: Room | null) => {
-    if (leaving.current) return;
-    // Replies can arrive out of order. Keep the newest.
-    setRoom((current) => (next && current && isOlder(next, current) ? current : next));
-    if (next) {
-      setWasMember(true);
-      setClockOffset(Date.now() - new Date(next.serverNow).getTime());
-      if (next.status !== "active") setConfirmLeave(false);
-    }
-    setLoaded(true);
-    setOffline(false);
-  }, []);
-
-  const refresh = useCallback(async () => {
-    try { accept(await getRoom(code)); }
-    catch { setOffline(true); setLoaded(true); }
-  }, [accept, code]);
-
-  useEffect(() => {
-    forgetRoom();
-    const first = window.setTimeout(refresh, 0);
-    const onVisible = () => { if (!document.hidden) void refresh(); };
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("online", onVisible);
-    return () => {
-      window.clearTimeout(first);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("online", onVisible);
-    };
-  }, [refresh]);
-
-  const inRoom = room !== null;
-  const open = room?.status === "lobby" || room?.status === "active";
-  const playing = room?.status === "active";
-  useEffect(() => {
-    if (!inRoom || !open) return;
-    const timer = window.setInterval(refresh, live ? REFRESH_LIVE_MS : playing ? REFRESH_FALLBACK_PLAYING_MS : REFRESH_FALLBACK_MS);
-    return () => window.clearInterval(timer);
-  }, [inRoom, open, playing, live, refresh]);
-
-  // Asks the server to settle the match when a turn runs out.
-  const deadlineAt = playing ? room?.match?.deadlineAt : null;
-  const afterDeadline = room?.match?.state.phase === "reveal" ? AFTER_REVEAL_MS : AFTER_DEADLINE_MS;
-  useEffect(() => {
-    if (!deadlineAt) return;
-    const wait = new Date(deadlineAt).getTime() - (Date.now() - clockOffset) + afterDeadline;
-    const timer = window.setTimeout(refresh, Math.max(wait, 400));
-    return () => window.clearTimeout(timer);
-  }, [deadlineAt, afterDeadline, clockOffset, refresh]);
-
-  // Realtime only says "something changed". The room itself comes from getRoom.
-  const roomId = room?.id;
-  useEffect(() => {
-    if (!roomId) return;
-    const supabase = createClient();
-    let active = true;
-    let channel: ReturnType<typeof supabase.channel> | undefined;
-    void supabase.realtime.setAuth().then(() => {
-      if (!active) return;
-      channel = supabase
-        .channel(`room-${roomId}`)
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "rooms", filter: `id=eq.${roomId}` }, () => { void refresh(); })
-        .subscribe((status) => {
-          if (!active) return;
-          setLive(status === "SUBSCRIBED");
-          if (status === "SUBSCRIBED") void refresh();
-        });
-    });
-    return () => {
-      active = false;
-      setLive(false);
-      if (channel) void supabase.removeChannel(channel);
-    };
-  }, [roomId, refresh]);
-
-  async function act(action: () => Promise<Room>) {
-    setBusy(true);
-    setError("");
-    try { accept(await action()); return true; }
-    catch (cause) { setError(messageOf(cause)); void refresh(); return false; }
-    finally { setBusy(false); }
-  }
+  /** The match a player has asked to leave. */
+  const [asking, setAsking] = useState<string | null>(null);
+  useEffect(() => { forgetRoom(); }, []);
 
   const game = room ? getGameByRoomKey(room.game) : undefined;
 
   async function leave() {
-    setBusy(true);
-    setError("");
-    leaving.current = true;
-    try {
-      await leaveRoom(code);
-      router.replace("/friends");
-    } catch (cause) {
-      leaving.current = false;
-      setError(messageOf(cause));
-      setBusy(false);
-    }
+    if (await leaveNow()) router.replace("/friends");
   }
 
   async function share(kind: "link" | "code") {
@@ -249,7 +133,7 @@ export default function RoomScreen({ code }: { code: string }) {
       members={room.members}
       clockOffset={clockOffset}
       onMove={(move) => act(() => playMove(code, match.id, move))}
-      onLeave={() => setConfirmLeave(true)}
+      onLeave={() => setAsking(match.id)}
     />
   );
 
@@ -258,12 +142,12 @@ export default function RoomScreen({ code }: { code: string }) {
       <main className={`screen board ${room.game === "tic_tac_toe" ? "pink" : `pale ${game?.tone ?? "blue"}`}`}>
         {board}
         {notices}
-        {confirmLeave && (
-          <Sheet label="Leave the match?" onClose={() => setConfirmLeave(false)}>
+        {asking === room.match?.id && (
+          <Sheet label="Leave the match?" onClose={() => setAsking(null)}>
             <h2>Leave the match?</h2>
             <p>{room.match?.state.players.length === 2 ? "If you leave now, your friend wins." : "You can't come back until this match ends."}</p>
             <div className="stack">
-              <button type="button" className="btn" onClick={() => setConfirmLeave(false)}>Keep playing</button>
+              <button type="button" className="btn" onClick={() => setAsking(null)}>Keep playing</button>
               <button type="button" className="btn soft" disabled={busy} onClick={leave}>Leave anyway</button>
             </div>
           </Sheet>

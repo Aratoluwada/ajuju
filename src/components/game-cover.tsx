@@ -33,6 +33,10 @@ export default function GameCover({ game }: { game: CatalogueGame }) {
             <span><strong>{room.busy ? "Making your room" : "With friends"}</strong><small>{game.players}</small></span>
             <span className="avatar-pile" aria-hidden="true"><Avatar id={1} size={54} /><Avatar id={6} size={54} /></span>
           </button>
+          <Link href={`/tournaments/new?game=${game.id}`} className="way small">
+            <span><strong>Tournament</strong><small>For your whole group chat</small></span>
+            <Sticker art="trophy" size={54} tilt={6} />
+          </Link>
         </div>
         {room.error && <p className="error" role="alert">{room.error}</p>}
       </div>

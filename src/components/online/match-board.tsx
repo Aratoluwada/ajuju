@@ -33,9 +33,11 @@ export default function MatchBoard(props: Props) {
   const finished = match.status === "finished";
   const won = finished && didWin(match, me);
   const { id, game } = match;
+  const alone = "solo" in match.state && match.state.solo === true;
 
   useEffect(() => {
-    if (!finished) return;
+    // Tournament games played alone have their own ending.
+    if (!finished || alone) return;
     const gameId = getGameByRoomKey(game)?.id;
     if (!gameId) return;
     // Each match is counted once, even if this page is opened again.
@@ -44,11 +46,11 @@ export default function MatchBoard(props: Props) {
       if (stickers.length) setEarned(stickers);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [finished, won, id, game]);
+  }, [finished, won, id, game, alone]);
 
   return <>
     <Board {...props} />
-    {finished && <MatchPoints points={match.state.points?.[me]} custom={game === "custom_quiz"} />}
+    {finished && !alone && <MatchPoints points={match.state.points?.[me]} custom={game === "custom_quiz"} />}
     <NewStickers ids={earned} />
   </>;
 }
