@@ -1,5 +1,21 @@
 import type { Instrumentation } from "next";
 
+/**
+ * Opens a connection to the database as the site starts, because the first one
+ * is slow on our host. Nothing waits for it, so the site starts just as fast.
+ */
+export function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs") void warmUp();
+}
+
+async function warmUp() {
+  const { readCard } = await import("@/lib/tournament-card");
+  // No tournament has this code, so the answer is always "nothing here".
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try { await readCard("WARMUP"); return; } catch { /* try again */ }
+  }
+}
+
 /** Sends crashes on the server to the same log as crashes in the browser. */
 export const onRequestError: Instrumentation.onRequestError = async (error, _request, context) => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
