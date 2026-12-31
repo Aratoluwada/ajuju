@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- small local SVGs, which next/image doesn't optimise */
 
-export const AVATARS = ["two puffs", "short hair", "a big afro", "a blue headwrap", "glasses", "a green scarf", "beaded braids", "a pink cap", "three hair knots"];
+export const AVATARS = ["two puffs", "short hair", "a big afro", "short locs", "glasses", "green headphones", "beaded braids", "a pink cap", "three hair knots"];
 
 type StickerProps = { art: string; size: number; tilt?: number; className?: string; label?: string };
 
