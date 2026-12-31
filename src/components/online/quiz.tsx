@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { QuizState } from "@/lib/rooms";
+import { useSoundWhen } from "@/lib/sound";
 import { Avatar } from "@/components/ui/art";
 import { Clock, PlayTop, Scores, Standings, avatarIn, nameIn, type BoardProps } from "./shared";
 
@@ -9,6 +10,9 @@ export default function OnlineQuiz({ match, me, clockOffset, onMove, onLeave }: 
   const { state } = match;
   const [pending, setPending] = useState<{ round: number; choice: number } | null>(null);
   const [moving, setMoving] = useState(false);
+
+  const shown = state.phase === "reveal" || (state.phase === "finished" && state.solo);
+  useSoundWhen(shown && (state.myPick == null ? "timeup" : state.myPick === state.answer ? "right" : "wrong"), state.round);
 
   if (state.phase === "finished" && !state.solo) {
     return <Standings match={match} me={me} detail={(_, score) => `${score} out of ${state.rounds}`} />;

@@ -10,6 +10,7 @@ import NewStickers from "@/components/ui/new-stickers";
 import { getGameByRoomKey } from "@/lib/content/games";
 import { recordGame, usePlayer } from "@/lib/player";
 import { playMove, type AnyMatch, type GroupState } from "@/lib/rooms";
+import { useSoundWhen } from "@/lib/sound";
 import type { Format } from "@/lib/tournaments";
 import { useRoom } from "@/lib/use-room";
 
@@ -88,6 +89,7 @@ function MyScore({ match, me, onClose }: { match: AnyMatch; me: string; onClose:
   const state = match.state as GroupState;
   const score = state.scores[me] ?? 0;
   const { id, game } = match;
+  useSoundWhen(score >= 8 ? "win" : "done");
 
   useEffect(() => {
     const gameId = getGameByRoomKey(game)?.id;

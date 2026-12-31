@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Avatar, Sticker } from "@/components/ui/art";
 import GameTop, { TimeLeft } from "@/components/ui/game-top";
+import { useGameMusic, useSoundWhen } from "@/lib/sound";
 import type { GroupState, Match } from "@/lib/rooms";
 
 export type BoardProps<State> = {
@@ -42,6 +43,7 @@ export function Elapsed({ deadlineAt, clockOffset, total }: { deadlineAt: string
 }
 
 export function PlayTop({ onLeave, steps, children }: { onLeave: () => void; steps?: { total: number; current: number }; children?: React.ReactNode }) {
+  useGameMusic();
   return <GameTop onClose={onLeave} label="Leave the match" steps={steps}>{children}</GameTop>;
 }
 
@@ -109,7 +111,8 @@ export function Standings({ match, me, detail }: { match: Match<GroupState>; me:
 }
 
 /** The winner with a crown. Draws have nobody to crown. */
-export function Winner({ avatars, title, note }: { avatars: number[]; title: string; note?: string | null }) {
+export function Winner({ avatars, title, note, quiet }: { avatars: number[]; title: string; note?: string | null; quiet?: boolean }) {
+  useSoundWhen(!quiet && (title.startsWith("You") ? "win" : avatars.length ? "lose" : "draw"));
   return (
     <div className="winner" role="status">
       {avatars.length > 0 && (

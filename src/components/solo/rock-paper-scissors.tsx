@@ -7,6 +7,8 @@ import Choice, { ROUND_CHOICES } from "@/components/ui/choice";
 import GameTop from "@/components/ui/game-top";
 import RoundOver from "@/components/ui/round-over";
 import { recordGame } from "@/lib/player";
+import { play, useSoundWhen } from "@/lib/sound";
+import GameMusic from "@/components/ui/game-music";
 
 const MOVES = [
   { id: "rock", name: "Rock", beats: "scissors" },
@@ -28,6 +30,8 @@ export default function SoloRockPaperScissors() {
   const played = score.you + score.computer + score.draw;
   const over = rounds > 0 && played >= rounds;
 
+  useSoundWhen(stage === "playing" && last && (last.outcome === "you" ? "right" : last.outcome === "computer" ? "wrong" : "draw"), played);
+
   function start() {
     setScore(NO_SCORE);
     setLast(null);
@@ -37,6 +41,7 @@ export default function SoloRockPaperScissors() {
 
   function pick(you: Move) {
     if (over) return;
+    play("pick");
     const computer = randomMove();
     const outcome: Outcome = you.id === computer.id ? "draw" : you.beats === computer.id ? "you" : "computer";
     setLast({ you, computer, outcome });
@@ -73,6 +78,7 @@ export default function SoloRockPaperScissors() {
 
   return (
     <main className="screen green pale">
+      <GameMusic />
       <GameTop href="/play/rps">{rounds > 0 && <div className="time-left">{over ? rounds : played + 1} of {rounds}</div>}</GameTop>
       <div className="scoreline"><div><small>You</small><strong>{score.you}</strong></div><div><small>Computer</small><strong>{score.computer}</strong></div></div>
       <div className="showdown" role="status">

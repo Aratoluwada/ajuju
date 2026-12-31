@@ -3,6 +3,7 @@
 import Link from "next/link";
 import DailyCard from "@/components/daily-card";
 import { Avatar, Sticker } from "@/components/ui/art";
+import SoundButton from "@/components/ui/sound-button";
 import TabScreen from "@/components/ui/tab-screen";
 import { GAMES } from "@/lib/content/games";
 import { usePlayer } from "@/lib/player";
@@ -16,7 +17,8 @@ export default function HomeScreen() {
       <header className="home-top">
         <Link href="/profile" aria-label="Your profile"><Avatar id={avatar} size={52} /></Link>
         <h1>Hi{name ? `, ${name.split(" ")[0]}` : ""}!</h1>
-        <Link href="/friends" className="pill-button">Enter code</Link>
+        <Link href="/friends" className="pill-button" aria-label="Join with a code">Join</Link>
+        <SoundButton />
       </header>
       <DailyCard />
       <Link href="/friends" className="friends-card">

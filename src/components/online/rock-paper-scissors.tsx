@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { RpsState } from "@/lib/rooms";
+import { play, useSoundWhen } from "@/lib/sound";
 import { Sticker } from "@/components/ui/art";
 import { Clock, PlayTop, Scores, Standings, crowded, nameIn, type BoardProps } from "./shared";
 
@@ -15,6 +16,10 @@ export default function OnlineRockPaperScissors({ match, me, clockOffset, onMove
   const { state } = match;
   const [pending, setPending] = useState<{ round: number; pick: string } | null>(null);
 
+  const won = state.gains?.[me] ?? 0;
+  const nobody = Math.max(0, ...Object.values(state.gains ?? {})) === 0;
+  useSoundWhen(state.phase === "reveal" && (won > 0 ? "right" : nobody ? "draw" : "wrong"), state.round);
+
   if (state.phase === "finished") {
     return <Standings match={match} me={me} detail={(_, score) => `${score} ${score === 1 ? "point" : "points"}`} />;
   }
@@ -27,6 +32,7 @@ export default function OnlineRockPaperScissors({ match, me, clockOffset, onMove
 
   async function choose(pick: string) {
     if (revealed || picked) return;
+    play("pick");
     setPending({ round: state.round, pick });
     try { await onMove({ round: state.round, pick }); }
     finally { setPending(null); }

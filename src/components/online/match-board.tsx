@@ -5,6 +5,7 @@ import NewStickers from "@/components/ui/new-stickers";
 import MatchPoints from "@/components/ui/match-points";
 import { getGameByRoomKey } from "@/lib/content/games";
 import { recordGame } from "@/lib/player";
+import { useSoundWhen } from "@/lib/sound";
 import type { AnyMatch, Match, QuizState, RaceState, RoomMember } from "@/lib/rooms";
 import OnlineMemoryMatch from "./memory-match";
 import OnlineQuiz from "./quiz";
@@ -34,6 +35,9 @@ export default function MatchBoard(props: Props) {
   const won = finished && didWin(match, me);
   const { id, game } = match;
   const alone = "solo" in match.state && match.state.solo === true;
+
+  // A race has a countdown of its own.
+  useSoundWhen(!finished && !("race" in match.state) && "go", id);
 
   useEffect(() => {
     // Tournament games played alone have their own ending.

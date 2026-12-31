@@ -71,6 +71,10 @@ A host makes a tournament at `/tournaments/new` and shares `/t/CODE`. The link p
 
 Games are played in ordinary rooms, so answers, clocks and points follow the same rules. A host who wrote the questions can't play their own quiz. Everything is in `supabase/migrations/20261229120000_tournaments.sql`.
 
+## Sound
+
+Two drum loops (menus and games) and one file of short effects live in `public/sound/v1`. `scripts/build-sounds.py` makes them all from scratch, so there is nothing to license. `src/lib/sound.ts` plays them. Browsers only allow sound after a tap, so nothing is heard before that. Players can mute everything from any game, or turn off music and effects separately on the Me screen. If a sound changes, use a new folder such as `v2`, because browsers keep the old one for a year.
+
 ## Safety and running the app
 
 - Sign-up asks for a month and year of birth, which is never saved. Under-13s play as guests, and 13 to 17s confirm that a parent or guardian agreed.

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { WORD_GUESS_ANSWERS } from "@/lib/content/words";
+import { play, useSoundOnMore } from "@/lib/sound";
 
 export type Guess = { word: string; marks: string[] };
 
@@ -42,6 +43,10 @@ export function useWordKeys(type: (key: string) => void) {
 }
 
 export function WordGrid({ guesses, current }: { guesses: Guess[]; current: string }) {
+  const solved = guesses.at(-1)?.marks.every((mark) => mark === "correct") ?? false;
+  // Also covers letters typed on a real keyboard.
+  useSoundOnMore("key", current.length);
+  useSoundOnMore(solved ? "match" : "row", guesses.length);
   return (
     <div className="word-grid" aria-label="Word guesses">
       {Array.from({ length: 6 }, (_, row) => {
@@ -66,7 +71,7 @@ export function WordKeyboard({ guesses, onKey, disabled = false }: { guesses: Gu
         <div key={row}>
           {index === 2 && <button type="button" className="word-key wide enter" disabled={disabled} onClick={() => onKey("enter")}>Enter</button>}
           {row.split("").map((letter) => <button key={letter} type="button" className={`word-key ${state[letter] || ""}`} onClick={() => onKey(letter)}>{letter}</button>)}
-          {index === 2 && <button type="button" className="word-key wide" onClick={() => onKey("back")}>Del</button>}
+          {index === 2 && <button type="button" className="word-key wide" onClick={() => { play("key", { rate: 0.8 }); onKey("back"); }}>Del</button>}
         </div>
       ))}
     </div>

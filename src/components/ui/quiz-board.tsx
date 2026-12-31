@@ -1,3 +1,4 @@
+import { useGameMusic, useSoundWhen } from "@/lib/sound";
 import GameTop from "./game-top";
 
 export const TIMED_OUT = -1;
@@ -26,6 +27,8 @@ type Props = {
 /** One question at a time, for anyone playing alone. */
 export default function QuizBoard({ tone, href, total, index, timer, image, imageAlt = "", prompt, options, picked, answer, fact, busy, error, onPick, onNext }: Props) {
   const shown = answer !== null;
+  useGameMusic();
+  useSoundWhen(shown && (picked === answer ? "right" : picked === null || picked === TIMED_OUT ? "timeup" : "wrong"), index);
   return (
     <main className={`screen pale ${tone}`}>
       <GameTop href={href} steps={{ total, current: index }}>{timer}</GameTop>

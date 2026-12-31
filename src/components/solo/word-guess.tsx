@@ -12,6 +12,7 @@ import { WORD_LEVELS, markGuess } from "@/lib/content/words";
 import { lastLevel, type Level } from "@/lib/games/levels";
 import { recordGame, usePlayer } from "@/lib/player";
 import type { Match, WordState } from "@/lib/rooms";
+import { useGameMusic } from "@/lib/sound";
 import { useSoloMatch } from "@/lib/use-solo-match";
 import SoloSetup from "./setup";
 import SoloPoints from "./solo-points";
@@ -87,6 +88,7 @@ function LocalWord({ answer, onSkip, onFinish }: LocalProps) {
   const [current, setCurrent] = useState("");
   const [notice, setNotice] = useState("");
   const isWord = useWordCheck();
+  useGameMusic();
   const won = guesses.at(-1)?.word === answer;
   const over = won || guesses.length === 6;
 

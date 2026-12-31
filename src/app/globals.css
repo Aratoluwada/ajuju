@@ -623,6 +623,15 @@ p { text-wrap: pretty; }
 .bracket small { padding: 0 10px 4px; font-size: 14px; }
 .scores .more { justify-content: center; }
 
+/* Sound */
+.game-top .sound-button { margin-left: -4px; }
+.home-top { gap: 10px; }
+.home-top .round-button { flex: none; background: var(--grey); }
+.toggle-knob { position: relative; flex: none; width: 56px; height: 34px; border-radius: 17px; background: var(--muted); }
+.toggle-knob::after { content: ""; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: translate .15s; }
+[aria-checked="true"] > .toggle-knob { background: var(--green-strong); }
+[aria-checked="true"] > .toggle-knob::after { translate: 22px; }
+
 /* Small phones */
 @media (max-width: 359px) {
   .game-tile { height: 148px; }

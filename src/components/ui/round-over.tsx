@@ -1,6 +1,7 @@
 "use client";
 
 import { usePlayer } from "@/lib/player";
+import { useSoundWhen } from "@/lib/sound";
 import { Avatar, Sticker } from "./art";
 import NewStickers from "./new-stickers";
 
@@ -24,6 +25,7 @@ type Props = {
 
 export default function RoundOver({ title, note, celebrate, art, earned, points, children }: Props) {
   const { avatar } = usePlayer();
+  useSoundWhen(celebrate ? "win" : "done");
   return (
     <main className="screen lime round-over">
       <div className="podium">

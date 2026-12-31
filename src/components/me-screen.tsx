@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/ui/art";
+import { SoundSwitches } from "@/components/ui/sound-button";
 import TabScreen from "@/components/ui/tab-screen";
 import { COUNTRY_OPTIONS } from "@/lib/content/country-options";
 import { isAdmin } from "@/lib/admin";
@@ -61,6 +62,7 @@ export default function MeScreen() {
       )}
       <nav className="me-links" aria-label="Your account">
         <Link href="/profile/avatar">Change my player</Link>
+        <SoundSwitches />
         {status === "member" && <>
           <Link href="/profile/edit">Nickname and country<small>{name}</small></Link>
           <Link href="/reset-password">Change password</Link>

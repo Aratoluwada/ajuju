@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/lexend/wght.css";
 import PlayerLoader from "@/components/ui/player-loader";
+import SoundPlayer from "@/components/ui/sound-player";
 import ErrorReporter from "@/components/ui/error-reporter";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -37,6 +38,7 @@ export default function RootLayout({
       <body>
         <div className="app">{children}</div>
         <PlayerLoader />
+        <SoundPlayer />
         <ErrorReporter />
       </body>
     </html>

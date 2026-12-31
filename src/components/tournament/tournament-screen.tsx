@@ -15,6 +15,7 @@ import {
   endTournament, formatOf, joinTournament, leaveTournament, ordinal, playTournament, readyForMatch, startTournament, timeUntil,
   type Tournament, type TournamentPlayer,
 } from "@/lib/tournaments";
+import { useSoundOnMore } from "@/lib/sound";
 import { useTournament } from "@/lib/use-tournament";
 import Invite from "./invite";
 import { Bracket, NextMatch } from "./knockout";
@@ -39,6 +40,7 @@ export default function TournamentScreen({ code }: { code: string }) {
   const [reporting, setReporting] = useState<Reportable | null>(null);
   const [ending, setEnding] = useState(false);
   useEffect(() => { forgetRoom(); }, []);
+  useSoundOnMore("join", tournament?.players.length ?? 0);
 
   // Live and knockout games open by themselves when they begin.
   const room = tournament?.room ?? null;
@@ -179,7 +181,7 @@ function Champions({ tournament: { players, me } }: { tournament: Tournament }) 
   const title = winners.length === 0 ? "Nobody won this time"
     : winners.length > 3 ? `${winners.length} players share the win!`
     : `${new Intl.ListFormat("en").format(names)} ${winners.length > 1 || names[0] === "You" ? "win" : "wins"}!`;
-  return <Winner avatars={winners.slice(0, 3).map((player) => player.avatar)} title={title} />;
+  return <Winner avatars={winners.slice(0, 3).map((player) => player.avatar)} title={title} quiet />;
 }
 
 const STATES: Record<TournamentPlayer["state"], string> = { joined: "", playing: "Playing", done: "", out: "Out", missed: "Missed it" };

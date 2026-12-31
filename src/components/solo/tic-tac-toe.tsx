@@ -11,6 +11,8 @@ import LevelPicker from "@/components/ui/level-picker";
 import { chooseMove, judge, otherMark, type TicCells, type TicMark } from "@/lib/games/computer-player";
 import { lastLevel, rememberLevel, type Level } from "@/lib/games/levels";
 import { recordGame, usePlayer } from "@/lib/player";
+import { useSoundWhen } from "@/lib/sound";
+import GameMusic from "@/components/ui/game-music";
 
 const EMPTY: TicCells = Array(9).fill(null);
 const NO_SCORE = { X: 0, O: 0, draw: 0 };
@@ -33,6 +35,8 @@ export default function SoloTicTacToe({ mode }: { mode: "computer" | "two" }) {
   const played = score.X + score.O + score.draw;
   const lastRound = rounds > 0 && played >= rounds;
   const names = mode === "computer" ? { [mine]: "You", [otherMark(mine)]: "Computer" } as Record<TicMark, string> : { X: "Pink X", O: "Blue O" };
+
+  useSoundWhen(stage === "playing" && result && (result.winner === "draw" ? "draw" : computer === result.winner ? "wrong" : "right"), played);
 
   function place(cell: number, mark: TicMark) {
     if (board[cell] || result) return;
@@ -109,6 +113,7 @@ export default function SoloTicTacToe({ mode }: { mode: "computer" | "two" }) {
 
   return (
     <main className="screen pink">
+      <GameMusic />
       <GameTop href="/play/tic">{rounds > 0 && <div className="time-left">{Math.min(result ? played : played + 1, rounds)} of {rounds}</div>}</GameTop>
       <div className="versus">
         {(["X", "O"] as const).map((mark) => (

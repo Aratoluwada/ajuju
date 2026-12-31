@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import MemoryFace from "@/components/memory-face";
 import { MEMORY_THEMES } from "@/lib/content/memory-themes";
 import type { MemoryState } from "@/lib/rooms";
+import { play, useSoundOnMore, useSoundWhen } from "@/lib/sound";
 import { Clock, Elapsed, PlayTop, Scores, Standings, type BoardProps } from "./shared";
 
 const MISS_SHOWN_MS = 900;
@@ -16,6 +17,7 @@ export default function OnlineMemoryMatch({ match, me, clockOffset, onMove, onLe
   // Flips are sent one after another, so quick taps can't arrive out of order.
   const queue = useRef<Promise<void>>(Promise.resolve());
 
+  useSoundOnMore("match", state.board.found.length);
   const missKey = state.board.missed ? `${state.moves[me]}:${state.board.missed.join()}` : "";
   useEffect(() => {
     if (!missKey) return;
@@ -23,6 +25,7 @@ export default function OnlineMemoryMatch({ match, me, clockOffset, onMove, onLe
     return () => window.clearTimeout(timer);
   }, [missKey]);
 
+  useSoundWhen(missKey !== "" && "miss", missKey);
   const pairs = state.cards / 2;
   if (state.phase === "finished" && !state.solo) {
     return <Standings match={match} me={me} detail={(id, score) => `${score} of ${pairs} pairs, ${movesText(state.moves[id])}`} />;
@@ -37,6 +40,7 @@ export default function OnlineMemoryMatch({ match, me, clockOffset, onMove, onLe
 
   function flip(card: number) {
     if (state.phase === "finished" || waiting || missShown || isUp(card) || pending.includes(card)) return;
+    play("flip");
     setPending((cards) => [...cards, card]);
     queue.current = queue.current
       .then(async () => { await onMove({ card }); })

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { play, useGameMusic, useSoundWhen } from "@/lib/sound";
 import GameTop from "./game-top";
 
 export type RaceQuestion = { prompt: string; image?: string | null; options: string[]; answer?: number; fact?: string };
@@ -49,6 +50,23 @@ export default function RaceBoard({ href, onLeave, questions, race, endsAt, chec
   const done = index === -1;
   const over = left === 0;
   const current = questions[index];
+
+  useGameMusic();
+  const countdown = Math.ceil(left - race);
+  useSoundWhen(waiting && countdown <= 3 && "count", countdown);
+  useSoundWhen(!waiting && left > race - 1 && "go");
+  const second = Math.ceil(left);
+  useSoundWhen(!waiting && !done && second > 0 && second <= 5 && "tick", second, { rate: second <= 2 ? 1.2 : 1 });
+  useSoundWhen(over && !done && "timeup");
+  // Answers are checked while the next question is already up.
+  const right = Object.values(checked).filter((item) => item.right).length;
+  const wrong = Object.keys(checked).length - right;
+  const heard = useRef({ right, wrong });
+  useEffect(() => {
+    if (right > heard.current.right) play("right");
+    else if (wrong > heard.current.wrong) play("wrong", { volume: 0.7 });
+    heard.current = { right, wrong };
+  }, [right, wrong]);
 
   function pick(choice: number) {
     if (waiting || over || done) return;

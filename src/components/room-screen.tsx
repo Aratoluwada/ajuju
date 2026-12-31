@@ -14,6 +14,7 @@ import Icon from "@/components/ui/icon";
 import ReportSheet, { type Reportable } from "@/components/ui/report-sheet";
 import { forgetRoom, joinRoom, playMove, setReady, setRoomLevel, setRoomOption, setRoomRace, startRoom } from "@/lib/rooms";
 import { useRoom } from "@/lib/use-room";
+import { useSoundOnMore } from "@/lib/sound";
 
 type RoomChoiceProps = { label: string; value: string; choices: { value: string; label: string }[]; editable: boolean; disabled: boolean; onChange: (value: string) => void };
 
@@ -33,6 +34,8 @@ function RoomChoice({ label, value, choices, editable, disabled, onChange }: Roo
 export default function RoomScreen({ code }: { code: string }) {
   const router = useRouter();
   const { room, loaded, wasMember, open, playing, offline, busy, error, setError, clockOffset, refresh, act, leave: leaveNow } = useRoom(code);
+  // Zero until the room has loaded, so arriving in one also makes a sound.
+  useSoundOnMore("join", room?.members.length ?? 0);
   const [shared, setShared] = useState("");
   const [reporting, setReporting] = useState<Reportable | null>(null);
   /** The match a player has asked to leave. */

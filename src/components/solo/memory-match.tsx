@@ -13,6 +13,7 @@ import { MEMORY_SIZES, lastLevel, type Level } from "@/lib/games/levels";
 import { shuffle } from "@/lib/games/quiz";
 import { recordGame, usePlayer } from "@/lib/player";
 import type { MemoryState, Match } from "@/lib/rooms";
+import { play, useGameMusic } from "@/lib/sound";
 import { useSoloMatch } from "@/lib/use-solo-match";
 import SoloSetup from "./setup";
 import SoloPoints from "./solo-points";
@@ -122,6 +123,7 @@ function LocalMemory({ themeId, level, onFinish }: LocalProps) {
   const [moves, setMoves] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const timer = useRef<number | undefined>(undefined);
+  useGameMusic();
   const running = moves > 0 || opened.length > 0;
 
   useEffect(() => {
@@ -140,6 +142,7 @@ function LocalMemory({ themeId, level, onFinish }: LocalProps) {
   function flip(card: Card) {
     if (opened.length === 2 || opened.includes(card.id) || matched.includes(card.item.id) || matched.length === pairs || moves >= moveLimit) return;
     const next = [...opened, card.id];
+    play("flip");
     setOpened(next);
     if (next.length < 2) return;
 
@@ -148,12 +151,14 @@ function LocalMemory({ themeId, level, onFinish }: LocalProps) {
     const first = cards.find((item) => item.id === next[0])!;
     if (first.item.id === card.item.id) {
       const found = [...matched, card.item.id];
+      play("match");
       setMatched(found);
       setOpened([]);
       if (found.length === pairs) finish(true, usedMoves, found.length);
       else if (usedMoves >= moveLimit) finish(false, usedMoves, found.length);
       return;
     }
+    play("miss");
     if (usedMoves >= moveLimit) { finish(false, usedMoves, matched.length); return; }
     timer.current = window.setTimeout(() => setOpened([]), 750);
   }

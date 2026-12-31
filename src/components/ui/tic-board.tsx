@@ -1,3 +1,8 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { play } from "@/lib/sound";
+
 type Props = {
   board: (string | null)[];
   line?: number[] | null;
@@ -17,6 +22,15 @@ export function Mark({ mark }: { mark: string }) {
 }
 
 export default function TicBoard({ board, line, last, locked, onPlay }: Props) {
+  const crosses = board.filter((mark) => mark === "X").length;
+  const noughts = board.filter((mark) => mark === "O").length;
+  const before = useRef({ crosses, noughts });
+  useEffect(() => {
+    if (crosses > before.current.crosses) play("cross");
+    if (noughts > before.current.noughts) play("nought");
+    before.current = { crosses, noughts };
+  }, [crosses, noughts]);
+
   return (
     <div className="tic-board">
       {board.map((mark, index) => (

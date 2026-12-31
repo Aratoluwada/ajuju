@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Sticker } from "@/components/ui/art";
 import NewStickers from "@/components/ui/new-stickers";
 import { answerDaily, usePlayer } from "@/lib/player";
+import { play } from "@/lib/sound";
 
 type Daily = { day: string; prompt: string; image?: string; fact: string; correct: string; options: string[] };
 
@@ -53,7 +54,7 @@ export default function DailyCard() {
       <div className="daily-answers">
         {daily.options.map((option) => {
           const look = pick === null ? "" : option === daily.correct ? "right" : option === pick ? "wrong" : "faded";
-          return <button key={option} type="button" className={look} disabled={pick !== null} onClick={() => setEarned(answerDaily(daily.day, option, option === daily.correct))}>{option}</button>;
+          return <button key={option} type="button" className={look} disabled={pick !== null} data-own-sound="" onClick={() => { play(option === daily.correct ? "right" : "wrong"); setEarned(answerDaily(daily.day, option, option === daily.correct)); }}>{option}</button>;
         })}
       </div>
       {pick !== null && <p className="daily-after" role="status"><strong>{pick === daily.correct ? "Yes!" : "Not this time."}</strong> {daily.fact} Come back tomorrow for a new one.</p>}
