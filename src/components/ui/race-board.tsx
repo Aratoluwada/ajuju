@@ -7,7 +7,7 @@ import GameTop from "./game-top";
 export type RaceQuestion = { prompt: string; image?: string | null; options: string[]; answer?: number; fact?: string };
 export type RaceAnswers = Record<number, { choice: number; right: boolean }>;
 
-export const RACE_CHOICES = [{ value: 0, label: "15s each" }, { value: 30, label: "Race: 30s" }, { value: 60, label: "Race: 60s" }];
+export const RACE_CHOICES = [{ value: 30, label: "Race: 30s" }, { value: 60, label: "Race: 60s" }, { value: 0, label: "15s each" }];
 
 type Props = {
   tone?: string;

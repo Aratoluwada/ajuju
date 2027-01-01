@@ -8,7 +8,7 @@ import { Sticker } from "@/components/ui/art";
 import Choice from "@/components/ui/choice";
 import GameTop from "@/components/ui/game-top";
 import LevelPicker from "@/components/ui/level-picker";
-import { GAMES, PACK_GAME, getGameByRoomKey } from "@/lib/content/games";
+import { GAMES, PACK_GAME, defaultRace, getGameByRoomKey } from "@/lib/content/games";
 import { ROOM_OPTIONS } from "@/lib/content/room-options";
 import { lastLevel, type Level } from "@/lib/games/levels";
 import { listPacks, type Pack } from "@/lib/packs";
@@ -36,7 +36,8 @@ export default function NewTournamentScreen({ game: firstGame, quiz: firstQuiz }
   const [hours, setHours] = useState(24);
   const [options, setOptions] = useState<Record<string, string>>({});
   const [level, setLevel] = useState<Level>(lastLevel);
-  const [race, setRace] = useState(0);
+  /** Null until the host picks one. */
+  const [pickedRace, setRace] = useState<number | null>(null);
   const [packs, setPacks] = useState<Pack[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -52,6 +53,7 @@ export default function NewTournamentScreen({ game: firstGame, quiz: firstQuiz }
   const picked = getGameByRoomKey(game);
   const pack = packs?.find((item) => item.id === quiz) ?? packs?.[0];
   const isQuestions = QUESTIONS.includes(game);
+  const race = pickedRace ?? defaultRace(game);
 
   function pickGame(next: string) {
     setGame(next);
@@ -127,7 +129,7 @@ export default function NewTournamentScreen({ game: firstGame, quiz: firstQuiz }
             </select>
           </label>
         )}
-        {isQuestions && <Choice label="Race against time" value={race} onChange={setRace} options={[{ value: 0, label: "Off" }, { value: 30, label: "30 seconds" }, { value: 60, label: "60 seconds" }]} />}
+        {isQuestions && <Choice label="Race against time" value={race} onChange={setRace} options={[{ value: 30, label: "30 seconds" }, { value: 60, label: "60 seconds" }, { value: 0, label: "Off" }]} />}
         {!WITHOUT_LEVELS.includes(game) && <LevelPicker value={level} onChange={setLevel} />}
         <div>
           <Choice label={TIME_LABEL[format]} value={hours} onChange={setHours} options={DURATIONS} />

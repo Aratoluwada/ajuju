@@ -10,7 +10,7 @@ import QuizBoard from "@/components/ui/quiz-board";
 import { RACE_CHOICES, RaceReview, type RaceAnswers, type RaceQuestion } from "@/components/ui/race-board";
 import RoundOver from "@/components/ui/round-over";
 import { FOOTBALL_CATEGORIES, FOOTBALL_QUESTIONS } from "@/lib/content/football";
-import type { CatalogueGame } from "@/lib/content/games";
+import { defaultRace, type CatalogueGame } from "@/lib/content/games";
 import { CAPITAL_QUESTIONS, FLAG_QUESTIONS } from "@/lib/content/geography";
 import { TRIVIA_QUESTIONS, TRIVIA_TOPICS } from "@/lib/content/trivia";
 import { lastLevel, levelName, type Level } from "@/lib/games/levels";
@@ -46,7 +46,7 @@ export default function SoloQuiz({ game }: { game: CatalogueGame }) {
   const [topic, setTopic] = useState(EVERYTHING);
   const [level, setLevel] = useState<Level>(lastLevel);
   /** Seconds for the whole round, or 0 when each question has its own time. */
-  const [race, setRace] = useState(0);
+  const [race, setRace] = useState(() => defaultRace(game.roomKey));
   const [stage, setStage] = useState<"setup" | "checked" | "practice" | "finished">("setup");
   const [round, setRound] = useState<{ id: number; questions: RoundQuestion[] }>({ id: 0, questions: [] });
   const [result, setResult] = useState<Result | null>(null);

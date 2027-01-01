@@ -2,9 +2,18 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createPackRoom, createRoom, joinRoom, type Room } from "@/lib/rooms";
+import { defaultRace } from "@/lib/content/games";
+import { createPackRoom, createRoom, joinRoom, setRoomRace, type Room } from "@/lib/rooms";
 import { usePlayer } from "@/lib/player";
 import { getCard } from "@/lib/tournaments";
+
+/** Opens a room that's ready to race, if the game has races. */
+async function openRoom(roomKey: string) {
+  const room = await createRoom(roomKey);
+  const race = defaultRace(roomKey);
+  // The room works either way, and the host can change this inside.
+  return race ? setRoomRace(room.code, race).catch(() => room) : room;
+}
 
 /** Starts or joins a room, and asks guests to make an account first. */
 export function useRoomEntry() {
@@ -33,7 +42,7 @@ export function useRoomEntry() {
     setError,
     needsAccount,
     closeAccount: () => setNeedsAccount(false),
-    start: (roomKey: string) => (status === "guest" ? setNeedsAccount(true) : void enter(roomKey, () => createRoom(roomKey))),
+    start: (roomKey: string) => (status === "guest" ? setNeedsAccount(true) : void enter(roomKey, () => openRoom(roomKey))),
     startPack: (id: string) => (status === "guest" ? setNeedsAccount(true) : void enter(id, () => createPackRoom(id))),
     askForAccount: () => setNeedsAccount(true),
     join: async (code: string) => {

@@ -17,6 +17,12 @@ export type CatalogueGame = {
 };
 
 const alone = (note: string): CatalogueGame["modes"] => [{ mode: "solo", title: "Just me", note }];
+/** Seconds for a race, which is how these games start unless someone changes it. */
+export const DEFAULT_RACE = 30;
+/** Players' own questions can be long, so they keep a time for each one. */
+const RACED = ["flag_rush", "capital_clash", "topic_trivia", "football_trivia"];
+export const defaultRace = (roomKey: string) => (RACED.includes(roomKey) ? DEFAULT_RACE : 0);
+
 const QUIZ = "Five levels, or race the clock";
 const FIVE_LEVELS = "Pick from five levels";
 const GROUP = "For 2 to 8 players";
